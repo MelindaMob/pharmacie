@@ -19,7 +19,13 @@ export default async function InformationsPage() {
   const role = await getUserRole()
   if (!role || role.role !== 'pharmacie') redirect('/connexion')
 
-  if (!(await horairesSontConfigures(role.id))) {
+  const { data: pharmacie } = await supabaseAdmin
+    .from('pharmacies')
+    .select('garde_seule')
+    .eq('id', role.id)
+    .single()
+
+  if (pharmacie?.garde_seule || !(await horairesSontConfigures(role.id))) {
     redirect('/dashboard-pharmacie/parametres')
   }
 

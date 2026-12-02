@@ -38,7 +38,7 @@ const SECTIONS: {
   { id: 'equipe', label: 'Équipe (agendas)', desc: 'Qui reçoit les patients', icon: 'users', couleur: 'var(--ds-coral)' },
   { id: 'types', label: 'Types de rendez-vous', desc: 'Durées, capacité, créneaux, équipe', icon: 'liste', couleur: 'var(--ds-sky)' },
   { id: 'delai', label: 'Délai d’annulation', desc: 'Annulation en ligne ou par téléphone', icon: 'close', couleur: 'var(--ds-yellow)' },
-  { id: 'infos', label: 'Infos supplémentaires', desc: 'Ce que Léa peut dire aux patients', icon: 'info', couleur: 'var(--ds-mint)', href: '/dashboard-pharmacie/informations', gardeSeule: true },
+  { id: 'infos', label: 'Infos supplémentaires', desc: 'Ce que Léa peut dire aux patients', icon: 'info', couleur: 'var(--ds-mint)', href: '/dashboard-pharmacie/informations' },
   { id: 'aide', label: 'Aide', desc: 'Ce que fait chaque section', icon: 'help', couleur: 'var(--ds-lilac)', href: '/dashboard-pharmacie/aide', gardeSeule: true },
 ]
 
