@@ -24,7 +24,7 @@ export default async function MessagesPharmaciePage({
   }
 
   const { onglet: ongletBrut } = await searchParams
-  const onglet = ongletBrut === 'recus' ? 'recus' : 'tchats'
+  const onglet = ongletBrut === 'tchats' ? 'tchats' : 'recus'
 
   const supabaseAdmin = createAdminClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

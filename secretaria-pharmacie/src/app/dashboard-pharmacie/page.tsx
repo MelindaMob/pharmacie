@@ -195,7 +195,7 @@ export default async function AccueilPharmaciePage() {
           <section className="ds-card" style={{ padding: 18 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, alignItems: 'center' }}>
               <h2>À rappeler</h2>
-              <Link href="/dashboard-pharmacie/messages?onglet=recus" className="ds-btn ds-btn--ghost" style={{ padding: '7px 12px', minHeight: 36 }}>
+              <Link href="/dashboard-pharmacie/messages" className="ds-btn ds-btn--ghost" style={{ padding: '7px 12px', minHeight: 36 }}>
                 Tout voir
               </Link>
             </div>
@@ -255,7 +255,7 @@ export default async function AccueilPharmaciePage() {
 
         {dernierAppel ? (
           <Link
-            href="/dashboard-pharmacie/messages?onglet=recus"
+            href="/dashboard-pharmacie/messages"
             className="ds-card ds-msgmini"
           >
             <span className="ds-av">L</span>

@@ -25,8 +25,15 @@ export default function MessagesOnglets({
         <div className="ds-seg" role="group" aria-label="Type de messages">
           <button
             type="button"
-            aria-pressed={onglet === 'tchats'}
+            aria-pressed={onglet === 'recus'}
             onClick={() => router.push('/dashboard-pharmacie/messages')}
+          >
+            Messages reçus
+          </button>
+          <button
+            type="button"
+            aria-pressed={onglet === 'tchats'}
+            onClick={() => router.push('/dashboard-pharmacie/messages?onglet=tchats')}
           >
             Tchats
             {nbNonLus > 0 ? (
@@ -34,13 +41,6 @@ export default function MessagesOnglets({
                 {nbNonLus > 99 ? '99+' : nbNonLus}
               </span>
             ) : null}
-          </button>
-          <button
-            type="button"
-            aria-pressed={onglet === 'recus'}
-            onClick={() => router.push('/dashboard-pharmacie/messages?onglet=recus')}
-          >
-            Messages reçus
           </button>
         </div>
       </div>

@@ -43,7 +43,7 @@ export default async function ConversationPharmaciePage({
   return (
     <DashboardNav actif="messages" nbNonLus={nbNonLus}>
       <div>
-        <Link href="/dashboard-pharmacie/messages" className="ds-back">
+        <Link href="/dashboard-pharmacie/messages?onglet=tchats" className="ds-back">
           <Icon name="chevronLeft" />
           Tchats
         </Link>
