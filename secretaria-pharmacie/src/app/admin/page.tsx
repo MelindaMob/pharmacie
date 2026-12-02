@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 const LABELS_CANAL: Record<string, { label: string; couleur: string }> = {
   web: { label: 'En ligne', couleur: 'var(--color-sky)' },
-  vocal: { label: 'Vocal (Paul)', couleur: 'var(--color-lilac)' },
+  vocal: { label: 'Vocal (Léa)', couleur: 'var(--color-lilac)' },
   manuel: { label: 'Manuel', couleur: 'var(--color-yellow)' },
 }
 

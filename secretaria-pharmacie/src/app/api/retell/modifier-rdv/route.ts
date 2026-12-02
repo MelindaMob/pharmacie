@@ -23,7 +23,7 @@ function reponse(succes: boolean, message_vocal: string) {
 }
 
 /**
- * Appelée par Paul (fonction Retell "modifier_rdv", via n8n) pour corriger l'heure
+ * Appelée par Léa (fonction Retell "modifier_rdv", via n8n) pour corriger l'heure
  * ou le jour d'un RDV qu'il vient de prendre pendant le même appel.
  * Retell envoie { args: { creneau_id, telephone_client }, call: {...} }.
  * Sécurité : on ne modifie que le RDV confirmé, créé dans la dernière heure,

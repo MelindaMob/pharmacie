@@ -44,7 +44,7 @@ export default async function AidePage() {
           <p>
             Cochez les jours ouverts. Vous pouvez déclarer jusqu&apos;à 2 plages par jour (par
             exemple une le matin et une l&apos;après-midi, pour une pause déjeuner). Un jour
-            décoché affiche &laquo; Fermé &raquo; — Paul (l&apos;assistant vocal) ne proposera
+            décoché affiche &laquo; Fermé &raquo; — Léa (l&apos;assistant vocal) ne proposera
             jamais de créneau ce jour-là.
           </p>
           <p>
@@ -67,8 +67,8 @@ export default async function AidePage() {
           <p>
             Le mode garde a son propre onglet. Programmez-y les périodes où votre pharmacie est
             de garde, et renseignez le numéro de transfert des urgences. Pendant ces plages,
-            Paul distingue les vraies urgences (transférées vers ce numéro) des autres appels.
-            En dehors de ces périodes, Paul fonctionne normalement.
+            Léa distingue les vraies urgences (transférées vers ce numéro) des autres appels.
+            En dehors de ces périodes, Léa fonctionne normalement.
           </p>
         </Section>
 
@@ -106,9 +106,9 @@ export default async function AidePage() {
 
         <Section id="infos-supplementaires" titre="Infos supplémentaires">
           <p>
-            Tout ce que vous écrivez ici, Paul peut le dire aux patients qui appellent — chargé
+            Tout ce que vous écrivez ici, Léa peut le dire aux patients qui appellent — chargé
             silencieusement au début de chaque appel, comme vos horaires. Vous pouvez fixer une
-            date de début (l&apos;info n&apos;est lue par Paul qu&apos;à partir de ce jour-là)
+            date de début (l&apos;info n&apos;est lue par Léa qu&apos;à partir de ce jour-là)
             et/ou une date de fin (elle disparaît toute seule après), ou laisser les deux vides
             pour une info à supprimer vous-même le moment venu.
           </p>

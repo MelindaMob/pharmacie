@@ -27,7 +27,7 @@ const SEUIL_SUR = 0.9 // même nom ou même prononciation : on retrouve la fiche
 const SEUIL_PROCHE = 0.7 // nom ressemblant : on fait épeler avant de répondre
 
 /**
- * Fonction appelée par Paul/Léa (Retell) pendant un appel pour savoir si un
+ * Fonction appelée par Léa (Retell) pendant un appel pour savoir si un
  * produit manquant est arrivé pour un patient donné.
  *
  * - Si un nom est donné (nomPatient) : recherche par nom approchant (prononciation,

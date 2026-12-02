@@ -208,7 +208,7 @@ export default function FichePharmacieAdmin({ pharmacie }: { pharmacie: Pharmaci
             />
           </div>
           <div>
-            <label className="ui-label">Numéro vocal Paul (Telnyx/Retell)</label>
+            <label className="ui-label">Numéro vocal Léa (Telnyx/Retell)</label>
             <input
               type="tel"
               value={retellPhoneNumber}

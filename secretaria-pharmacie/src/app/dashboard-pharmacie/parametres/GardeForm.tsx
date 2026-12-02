@@ -136,9 +136,9 @@ export default function GardeForm({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <h2>Mode garde</h2>
           <p className="ds-mut" style={{ margin: 0, maxWidth: '44ch' }}>
-            Pendant les périodes programmées, Paul fait le tri entre les vraies urgences
+            Pendant les périodes programmées, Léa fait le tri entre les vraies urgences
             (transférées à la pharmacie de garde) et les autres appels. En dehors de ces périodes,
-            Paul fonctionne normalement.
+            Léa fonctionne normalement.
           </p>
           <div className="ds-garde__box">
             <div className="ds-sec" style={{ color: 'var(--ds-yellow)' }}>

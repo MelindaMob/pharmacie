@@ -17,7 +17,7 @@ function texte(v: unknown, max = 500): string | null {
 }
 
 /**
- * Appelée par Paul Garde (fonction personnalisée Retell) pour laisser au
+ * Appelée par Léa Garde (fonction personnalisée Retell) pour laisser au
  * pharmacien une trace écrite de l'appel, qu'on le réveille ou non.
  *
  * Retell envoie { name, args, call: { retell_llm_dynamic_variables, from_number, ... } }.
