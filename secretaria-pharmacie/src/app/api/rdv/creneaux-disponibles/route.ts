@@ -40,6 +40,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Créneau introuvable' }, { status: 404 })
   }
 
+  if (new Date(creneau.debut).getTime() <= Date.now()) {
+    return NextResponse.json({ error: 'Ce rendez-vous est déjà passé' }, { status: 400 })
+  }
+
   const { data: creneaux } = await supabaseAdmin
     .from('creneaux')
     .select('id, debut')

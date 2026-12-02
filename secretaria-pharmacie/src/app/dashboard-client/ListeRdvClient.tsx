@@ -22,18 +22,16 @@ type Reservation = {
   } | null
 }
 
-const LABELS_STATUT: Record<string, string> = {
-  confirme: 'Confirmé',
-  annule: 'Annulé',
-  termine: 'Terminé',
-  no_show: 'Absence',
+const STYLES_STATUT: Record<string, string> = {
+  termine: 'bg-[var(--color-lilac)]',
+  annule: 'bg-[var(--color-coral)]',
+  no_show: 'bg-[var(--color-yellow)]',
 }
 
-const STYLES_STATUT: Record<string, string> = {
-  confirme: 'bg-[var(--color-mint)]',
-  annule: 'bg-[var(--color-coral)]',
-  termine: 'bg-[var(--color-lilac)]',
-  no_show: 'bg-[var(--color-yellow)]',
+function pastilleHistorique(statut: string): { label: string; classe: string } {
+  if (statut === 'annule') return { label: 'Annulé', classe: STYLES_STATUT.annule }
+  if (statut === 'no_show') return { label: 'Absent', classe: STYLES_STATUT.no_show }
+  return { label: 'Terminé', classe: STYLES_STATUT.termine }
 }
 
 export default function ListeRdvClient({ reservations }: { reservations: Reservation[] }) {
@@ -122,7 +120,7 @@ export default function ListeRdvClient({ reservations }: { reservations: Reserva
                           })}
                         </span>
                         <span className="text-xs text-[var(--color-ink-soft)]">
-                          Gérer / déplacer
+                          Gérer
                         </span>
                       </a>
                     </li>
@@ -140,8 +138,9 @@ export default function ListeRdvClient({ reservations }: { reservations: Reserva
           <p className="text-sm text-[var(--color-ink-soft)]">Aucun historique.</p>
         ) : (
           <ul className="ui-panel divide-y divide-[var(--color-line)] overflow-hidden">
-            {historique.map((r) => {
+            {            historique.map((r) => {
               const pharmacie = r.creneaux?.pharmacies
+              const pastille = pastilleHistorique(r.statut)
               return (
                 <li key={r.id}>
                   <a
@@ -158,11 +157,7 @@ export default function ListeRdvClient({ reservations }: { reservations: Reserva
                         })}
                       </p>
                     </div>
-                    {r.statut !== 'confirme' && (
-                      <span className={`ui-pill shrink-0 ${STYLES_STATUT[r.statut] ?? ''}`}>
-                        {LABELS_STATUT[r.statut] ?? r.statut}
-                      </span>
-                    )}
+                    <span className={`ui-pill shrink-0 ${pastille.classe}`}>{pastille.label}</span>
                   </a>
                 </li>
               )

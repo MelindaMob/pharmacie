@@ -53,6 +53,10 @@ export async function POST(request: NextRequest) {
   }>(ancien.pharmacies)
 
   const debutRdv = new Date(ancien.debut)
+  if (debutRdv.getTime() <= Date.now()) {
+    return NextResponse.json({ error: 'Ce rendez-vous est déjà passé' }, { status: 400 })
+  }
+
   const heuresAvant = (debutRdv.getTime() - Date.now()) / (1000 * 60 * 60)
   const delaiMinimum = pharmacie?.delai_annulation_heures ?? 2
 

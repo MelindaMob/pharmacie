@@ -29,8 +29,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Réservation introuvable' }, { status: 404 })
   }
 
-  if (reservation.statut === 'annule') {
-    return NextResponse.json({ error: 'Déjà annulé' }, { status: 400 })
+  if (reservation.statut !== 'confirme') {
+    const message =
+      reservation.statut === 'annule'
+        ? 'Ce rendez-vous est déjà annulé'
+        : 'Ce rendez-vous est terminé'
+    return NextResponse.json({ error: message }, { status: 400 })
   }
 
   const creneauRow = unwrapEmbed<{ debut: string; pharmacie_id: string; pharmacies: unknown }>(
@@ -49,6 +53,11 @@ export async function POST(request: NextRequest) {
 
   const debutRdv = new Date(creneauRow.debut)
   const maintenant = new Date()
+
+  if (debutRdv.getTime() <= maintenant.getTime()) {
+    return NextResponse.json({ error: 'Ce rendez-vous est déjà passé' }, { status: 400 })
+  }
+
   const heuresAvant = (debutRdv.getTime() - maintenant.getTime()) / (1000 * 60 * 60)
   const delaiMinimum = pharmacie?.delai_annulation_heures ?? 2
 

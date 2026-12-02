@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { format, isSameDay, addDays } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import PharmacyCross from '@/components/PharmacyCross'
+import { formaterTelephoneFr, lienTel } from '@/lib/format/telephone'
 
 type TypeRdv = { id: string; nom: string; duree_minutes: number }
 type Creneau = { id: string; debut: string; fin: string; type_rdv_id: string; statut: string }
@@ -84,18 +85,48 @@ function choisirCreneauxProches(
 
 const NB_JOURS_RECHERCHE_ETENDUE = 3
 
+function lienPharmacieGroupement(
+  id: string,
+  typeNom: string | undefined,
+  dateSouhaitee: string,
+  heureSouhaitee: string
+) {
+  const params = new URLSearchParams()
+  if (typeNom) params.set('type', typeNom)
+  if (dateSouhaitee) params.set('date', dateSouhaitee)
+  if (heureSouhaitee) params.set('heure', heureSouhaitee)
+  const q = params.toString()
+  return q ? `/pharmacie/${id}?${q}` : `/pharmacie/${id}`
+}
+
 export default function CreneauxDisponibles({
   pharmacieId,
   typesRdv,
   clientConnecte = null,
+  telephonePharmacie = '',
+  typeInitial = '',
+  dateInitiale = '',
+  heureInitiale = '',
 }: {
   pharmacieId: string
   typesRdv: TypeRdv[]
   clientConnecte?: { nom: string; telephone: string } | null
+  telephonePharmacie?: string
+  typeInitial?: string
+  dateInitiale?: string
+  heureInitiale?: string
 }) {
-  const [typeSelectionne, setTypeSelectionne] = useState<string>(typesRdv[0]?.id ?? '')
-  const [dateSouhaitee, setDateSouhaitee] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
-  const [heureSouhaitee, setHeureSouhaitee] = useState<string>('')
+  const typeParNom = typeInitial
+    ? typesRdv.find((t) => t.nom === typeInitial)?.id
+    : undefined
+  const dateValide = /^\d{4}-\d{2}-\d{2}$/.test(dateInitiale)
+  const [typeSelectionne, setTypeSelectionne] = useState<string>(
+    typeParNom ?? typesRdv[0]?.id ?? ''
+  )
+  const [dateSouhaitee, setDateSouhaitee] = useState<string>(
+    dateValide ? dateInitiale : format(new Date(), 'yyyy-MM-dd')
+  )
+  const [heureSouhaitee, setHeureSouhaitee] = useState<string>(heureInitiale)
   const [resultatRecherche, setResultatRecherche] = useState<ResultatRecherche | null>(null)
   const [rechercheEnCours, setRechercheEnCours] = useState(false)
 
@@ -104,6 +135,7 @@ export default function CreneauxDisponibles({
   const [nom, setNom] = useState('')
   const [telephone, setTelephone] = useState(clientConnecte?.telephone ?? '')
   const [confirmation, setConfirmation] = useState('')
+  const [tokenGestion, setTokenGestion] = useState('')
   const [loading, setLoading] = useState(false)
   const [erreur, setErreur] = useState('')
   const [alternatives, setAlternatives] = useState<Alternative[]>([])
@@ -139,7 +171,6 @@ export default function CreneauxDisponibles({
   }
 
   useEffect(() => {
-    setAlternatives([])
     if (resultatRecherche?.type !== 'rien' && resultatRecherche?.type !== 'jour_proche') {
       return
     }
@@ -148,6 +179,7 @@ export default function CreneauxDisponibles({
     if (!typeNom) return
 
     const chercherAlternatives = async () => {
+      setAlternatives([])
       setChargementAlternatives(true)
       const supabase = createClient()
       const debutJourLocal = debutDuJourLocal(dateSouhaitee)
@@ -231,25 +263,31 @@ export default function CreneauxDisponibles({
     setLoading(true)
     setErreur('')
 
-    const res = await fetch('/api/reserver', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        creneauId: creneauSelectionne.id,
-        nom: nomComplet,
-        telephone: tel,
-      }),
-    })
+    try {
+      const res = await fetch('/api/reserver', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          creneauId: creneauSelectionne.id,
+          nom: nomComplet,
+          telephone: tel,
+        }),
+      })
 
-    const data = await res.json()
-    setLoading(false)
+      const data = await res.json()
+      setLoading(false)
 
-    if (data.error) {
-      setErreur(data.error)
-      return
+      if (data.error) {
+        setErreur(data.error)
+        return
+      }
+
+      if (typeof data.tokenGestion === 'string') setTokenGestion(data.tokenGestion)
+      setConfirmation(`Rendez-vous confirmé le ${data.dateFormatee}.`)
+    } catch {
+      setLoading(false)
+      setErreur('Connexion impossible, réessayez')
     }
-
-    setConfirmation(`Rendez-vous confirmé le ${data.dateFormatee}.`)
   }
 
   const inputClass = 'ui-input'
@@ -264,6 +302,45 @@ export default function CreneauxDisponibles({
         <p className="text-sm text-[var(--color-ink-soft)] mt-2 leading-relaxed">
           Un SMS de confirmation vient de vous être envoyé, avec un lien pour gérer ou annuler
           votre rendez-vous si besoin.
+        </p>
+        {tokenGestion ? (
+          <a
+            href={`/rdv/gestion/${tokenGestion}`}
+            className="ui-btn-primary mt-5 inline-flex justify-center"
+          >
+            Gérer mon rendez-vous
+          </a>
+        ) : null}
+        {clientConnecte ? (
+          <a
+            href="/dashboard-client"
+            className="block mt-3 text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+          >
+            Voir mes rendez-vous
+          </a>
+        ) : null}
+      </div>
+    )
+  }
+
+  if (typesRdv.length === 0) {
+    return (
+      <div>
+        <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--color-ink)] mb-5">
+          Prendre rendez-vous
+        </h2>
+        <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed">
+          Cette pharmacie n&apos;a pas encore de rendez-vous en ligne. Contactez-la
+          {telephonePharmacie ? (
+            <>
+              {' '}
+              au{' '}
+              <a href={lienTel(telephonePharmacie)} className="font-bold tabular-nums">
+                {formaterTelephoneFr(telephonePharmacie)}
+              </a>
+            </>
+          ) : null}
+          .
         </p>
       </div>
     )
@@ -386,7 +463,12 @@ export default function CreneauxDisponibles({
                   {alternatives.map((alt) => (
                     <a
                       key={alt.pharmacie_id}
-                      href={`/pharmacie/${alt.pharmacie_id}`}
+                      href={lienPharmacieGroupement(
+                        alt.pharmacie_id,
+                        typesRdv.find((t) => t.id === typeSelectionne)?.nom,
+                        dateSouhaitee,
+                        heureSouhaitee
+                      )}
                       className="block border border-[var(--color-line)] rounded-lg p-3 hover:border-[var(--color-primary)] transition-colors"
                     >
                       <div className="flex justify-between">
@@ -453,7 +535,12 @@ export default function CreneauxDisponibles({
                 {alternatives.map((alt) => (
                   <a
                     key={alt.pharmacie_id}
-                    href={`/pharmacie/${alt.pharmacie_id}`}
+                    href={lienPharmacieGroupement(
+                      alt.pharmacie_id,
+                      typesRdv.find((t) => t.id === typeSelectionne)?.nom,
+                      dateSouhaitee,
+                      heureSouhaitee
+                    )}
                     className="block border border-[var(--color-line)] rounded-lg p-3 hover:border-[var(--color-primary)] transition-colors"
                   >
                     <div className="flex justify-between">

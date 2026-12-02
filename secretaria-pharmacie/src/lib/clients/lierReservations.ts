@@ -6,7 +6,7 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
 
-function variantesTelephone(telephone: string): string[] {
+export function variantesTelephone(telephone: string): string[] {
   const normalise = normaliserNumeroFrancais(telephone)
   const national = normalise.startsWith('+33')
     ? '0' + normalise.slice(3)

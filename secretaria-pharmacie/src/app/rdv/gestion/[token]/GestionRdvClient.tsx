@@ -16,6 +16,8 @@ type Reservation = {
   client_nom: string
   creneaux: {
     debut: string
+    pharmacie_id: string
+    motif: string
     pharmacies: {
       nom: string
       adresse: string
@@ -25,33 +27,73 @@ type Reservation = {
   } | null
 }
 
+function pastilleStatut(
+  statut: string,
+  debut: string,
+  maintenantMs: number
+): { label: string; classe: string } {
+  if (statut === 'annule') return { label: 'Annulé', classe: 'bg-[var(--color-coral)]' }
+  if (statut === 'no_show') return { label: 'Absent', classe: 'bg-[var(--color-yellow)]' }
+  if (statut === 'confirme' && new Date(debut).getTime() <= maintenantMs) {
+    return { label: 'Passé', classe: 'bg-[var(--color-lilac)]' }
+  }
+  return { label: 'Terminé', classe: 'bg-[var(--color-lilac)]' }
+}
+
+function BoutonsRetour({
+  estConnecte,
+  pharmacieId,
+}: {
+  estConnecte: boolean
+  pharmacieId?: string
+}) {
+  if (estConnecte) {
+    return (
+      <a href="/dashboard-client" className="ui-btn-primary w-full mt-6 inline-flex justify-center">
+        Retour à mes rendez-vous
+      </a>
+    )
+  }
+  if (!pharmacieId) return null
+  return (
+    <a
+      href={`/pharmacie/${pharmacieId}`}
+      className="ui-btn-primary w-full mt-6 inline-flex justify-center"
+    >
+      Reprendre un rendez-vous
+    </a>
+  )
+}
+
 export default function GestionRdvClient({
   reservation,
   token,
+  maintenantIso,
 }: {
   reservation: Reservation
   token: string
+  maintenantIso: string
 }) {
   const router = useRouter()
-  const [statut, setStatut] = useState(reservation.statut)
-  const [debut, setDebut] = useState(reservation.creneaux?.debut ?? '')
+  const [statutLocal, setStatutLocal] = useState<string | null>(null)
+  const [debutLocal, setDebutLocal] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [erreur, setErreur] = useState('')
   const [messagerieOuverte, setMessagerieOuverte] = useState(false)
   const [modeDeplacement, setModeDeplacement] = useState(false)
+  const [etapeAnnulation, setEtapeAnnulation] = useState(false)
+  const [annulationFaite, setAnnulationFaite] = useState(false)
   const [creneauxDispo, setCreneauxDispo] = useState<{ id: string; debut: string }[]>([])
   const [chargementCreneaux, setChargementCreneaux] = useState(false)
   const [estConnecte, setEstConnecte] = useState(false)
+
+  const statut = statutLocal ?? reservation.statut
+  const debut = debutLocal ?? reservation.creneaux?.debut ?? ''
 
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getSession().then(({ data }) => setEstConnecte(!!data.session))
   }, [])
-
-  useEffect(() => {
-    setStatut(reservation.statut)
-    setDebut(reservation.creneaux?.debut ?? '')
-  }, [reservation])
 
   useEffect(() => {
     if (!modeDeplacement) return
@@ -82,10 +124,17 @@ export default function GestionRdvClient({
   }, [modeDeplacement, token])
 
   const pharmacie = reservation.creneaux?.pharmacies
+  const pharmacieId = reservation.creneaux?.pharmacie_id
+  const motif = reservation.creneaux?.motif ?? ''
+  const debutMs = debut ? new Date(debut).getTime() : 0
+  const maintenantMs = Date.parse(maintenantIso)
+  const modifiable = statut === 'confirme' && debutMs > maintenantMs
+  const delaiHeures = pharmacie?.delai_annulation_heures ?? 2
+  const heuresAvant = debutMs ? (debutMs - maintenantMs) / (1000 * 60 * 60) : 0
+  const delaiDepasse = modifiable && heuresAvant < delaiHeures
+  const pastille = pastilleStatut(statut, debut, maintenantMs)
 
   const annuler = async () => {
-    if (!confirm("Confirmer l'annulation de ce rendez-vous ?")) return
-
     setLoading(true)
     setErreur('')
 
@@ -98,7 +147,11 @@ export default function GestionRdvClient({
 
     setLoading(false)
     if (data.error) setErreur(data.error)
-    else setStatut('annule')
+    else {
+      setStatutLocal('annule')
+      setAnnulationFaite(true)
+      setEtapeAnnulation(false)
+    }
   }
 
   const deplacer = async (nouveauCreneauId: string) => {
@@ -118,13 +171,38 @@ export default function GestionRdvClient({
       return
     }
 
-    if (data.debut) setDebut(data.debut)
+    if (data.debut) setDebutLocal(data.debut)
     setModeDeplacement(false)
     setCreneauxDispo([])
     router.refresh()
   }
 
-  if (statut === 'annule') {
+  const recap = (
+    <div className="ui-panel p-5 mb-4">
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-extrabold text-[var(--color-ink)] text-lg">{pharmacie?.nom}</p>
+        {!modifiable && (
+          <span className={`ui-pill shrink-0 ${pastille.classe}`}>{pastille.label}</span>
+        )}
+      </div>
+      <p className="text-sm text-[var(--color-ink-soft)] break-words">{pharmacie?.adresse}</p>
+      {pharmacie?.telephone ? (
+        <a
+          href={lienTel(pharmacie.telephone)}
+          className="inline-flex items-center gap-2 text-sm font-bold tabular-nums mt-2"
+        >
+          <Icon name="phone" size={16} />
+          {formaterTelephoneFr(pharmacie.telephone)}
+        </a>
+      ) : null}
+      <p className="text-sm font-bold tabular-nums text-[var(--color-ink)] mt-3">
+        {debut ? format(new Date(debut), "EEEE d MMMM 'à' HH:mm", { locale: fr }) : '—'}
+      </p>
+      {motif ? <p className="text-sm text-[var(--color-ink-soft)] mt-1">{motif}</p> : null}
+    </div>
+  )
+
+  if (annulationFaite) {
     return (
       <div className="max-w-md mx-auto px-4 py-8 sm:p-6 text-center">
         <div className="flex justify-center mb-4">
@@ -132,6 +210,7 @@ export default function GestionRdvClient({
         </div>
         <p className="text-lg font-extrabold text-[var(--color-ink)]">Rendez-vous annulé</p>
         <p className="text-[var(--color-ink-soft)] mt-2">Ce créneau a été libéré.</p>
+        <BoutonsRetour estConnecte={estConnecte} pharmacieId={pharmacieId} />
       </div>
     )
   }
@@ -150,93 +229,120 @@ export default function GestionRdvClient({
       </a>
       <h1 className="text-xl text-[var(--color-ink)] mb-4">Votre rendez-vous</h1>
 
-      <div className="ui-panel p-5 mb-4">
-        <p className="font-extrabold text-[var(--color-ink)] text-lg">{pharmacie?.nom}</p>
-        <p className="text-sm text-[var(--color-ink-soft)] break-words">{pharmacie?.adresse}</p>
-        {pharmacie?.telephone ? (
-          <a
-            href={lienTel(pharmacie.telephone)}
-            className="inline-flex items-center gap-2 text-sm font-bold tabular-nums mt-2"
-          >
-            <Icon name="phone" size={16} />
-            {formaterTelephoneFr(pharmacie.telephone)}
-          </a>
-        ) : null}
-        <p className="text-sm font-bold tabular-nums text-[var(--color-ink)] mt-3">
-          {debut
-            ? format(new Date(debut), "EEEE d MMMM 'à' HH:mm", { locale: fr })
-            : '—'}
-        </p>
-      </div>
+      {recap}
 
-      {!modeDeplacement ? (
-        <div className="flex flex-col sm:flex-row gap-2 mb-3">
-          <button
-            type="button"
-            onClick={() => setModeDeplacement(true)}
-            disabled={loading}
-            className="ui-btn-ghost flex-1 !py-2.5"
-          >
-            Déplacer
-          </button>
-          <button
-            type="button"
-            onClick={() => setMessagerieOuverte(true)}
-            className="ui-btn-primary flex-1"
-          >
-            Envoyer un message
-          </button>
-        </div>
+      {!modifiable ? (
+        <BoutonsRetour estConnecte={estConnecte} pharmacieId={pharmacieId} />
       ) : (
-        <div className="ui-panel p-4 mb-3">
-          <p className="text-sm font-medium text-[var(--color-ink)] mb-2">
-            Choisir un nouveau créneau
+        <>
+          <p className="text-sm text-[var(--color-ink-soft)] mb-3">
+            Annulation ou déplacement possible jusqu&apos;à {delaiHeures} h avant le rendez-vous.
           </p>
-          {chargementCreneaux ? (
-            <p className="text-xs text-[var(--color-ink-soft)]">Chargement…</p>
-          ) : creneauxDispo.length === 0 ? (
-            <p className="text-xs text-[var(--color-ink-soft)]">
-              Aucun autre créneau disponible pour ce motif.
+
+          {delaiDepasse && pharmacie?.telephone ? (
+            <p className="text-sm text-[var(--color-ink-soft)] mb-3">
+              Moins de {delaiHeures} h avant le rendez-vous : contactez directement la pharmacie au{' '}
+              <a href={lienTel(pharmacie.telephone)} className="font-bold tabular-nums">
+                {formaterTelephoneFr(pharmacie.telephone)}
+              </a>
+              .
             </p>
+          ) : delaiDepasse ? (
+            <p className="text-sm text-[var(--color-ink-soft)] mb-3">
+              Moins de {delaiHeures} h avant le rendez-vous : contactez directement la pharmacie.
+            </p>
+          ) : null}
+
+          {!modeDeplacement ? (
+            <div className="flex flex-col sm:flex-row gap-2 mb-3">
+              <button
+                type="button"
+                onClick={() => setModeDeplacement(true)}
+                disabled={loading || delaiDepasse}
+                className="ui-btn-ghost flex-1 !py-2.5 disabled:opacity-50"
+              >
+                Déplacer
+              </button>
+              <button
+                type="button"
+                onClick={() => setMessagerieOuverte(true)}
+                className="ui-btn-primary flex-1"
+              >
+                Envoyer un message
+              </button>
+            </div>
           ) : (
-            <div className="flex flex-wrap gap-2 mb-2">
-              {creneauxDispo.map((c) => (
-                <button
-                  type="button"
-                  key={c.id}
-                  onClick={() => deplacer(c.id)}
-                  disabled={loading}
-                  className="ui-chip tabular-nums text-xs disabled:opacity-50"
-                >
-                  {format(new Date(c.debut), 'd MMM HH:mm', { locale: fr })}
-                </button>
-              ))}
+            <div className="ui-panel p-4 mb-3">
+              <p className="text-sm font-medium text-[var(--color-ink)] mb-2">
+                Choisir un nouveau créneau
+              </p>
+              {chargementCreneaux ? (
+                <p className="text-xs text-[var(--color-ink-soft)]">Chargement…</p>
+              ) : creneauxDispo.length === 0 ? (
+                <p className="text-xs text-[var(--color-ink-soft)]">
+                  Aucun autre créneau disponible pour ce motif.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {creneauxDispo.map((c) => (
+                    <button
+                      type="button"
+                      key={c.id}
+                      onClick={() => deplacer(c.id)}
+                      disabled={loading}
+                      className="ui-chip tabular-nums text-xs disabled:opacity-50"
+                    >
+                      {format(new Date(c.debut), 'd MMM HH:mm', { locale: fr })}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setModeDeplacement(false)
+                  setErreur('')
+                }}
+                className="ui-btn-ghost !py-2 !min-h-9 text-xs mt-1"
+              >
+                Retour
+              </button>
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              setModeDeplacement(false)
-              setErreur('')
-            }}
-            className="ui-btn-ghost !py-2 !min-h-9 text-xs mt-1"
-          >
-            Retour
-          </button>
-        </div>
-      )}
 
-      {erreur && <p className="text-red-600 text-sm mb-3">{erreur}</p>}
+          {erreur && <p className="text-red-600 text-sm mb-3">{erreur}</p>}
 
-      {!modeDeplacement && (
-        <button
-          type="button"
-          onClick={annuler}
-          disabled={loading}
-          className="ui-btn-danger w-full"
-        >
-          {loading ? 'Annulation...' : 'Annuler le rendez-vous'}
-        </button>
+          {!modeDeplacement &&
+            (etapeAnnulation ? (
+              <div className="flex flex-col sm:flex-row gap-2">
+                <button
+                  type="button"
+                  onClick={annuler}
+                  disabled={loading}
+                  className="ui-btn-danger flex-1"
+                >
+                  {loading ? 'Annulation...' : "Confirmer l'annulation"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEtapeAnnulation(false)}
+                  disabled={loading}
+                  className="ui-btn-ghost flex-1"
+                >
+                  Garder mon RDV
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setEtapeAnnulation(true)}
+                disabled={loading || delaiDepasse}
+                className="ui-btn-danger w-full disabled:opacity-50"
+              >
+                Annuler le rendez-vous
+              </button>
+            ))}
+        </>
       )}
 
       {messagerieOuverte && (

@@ -18,7 +18,7 @@ export default async function GestionRdvPage({
   const { data: reservation } = await supabaseAdmin
     .from('reservations')
     .select(
-      'id, statut, client_nom, token_gestion, creneaux(debut, pharmacie_id, pharmacies(nom, adresse, telephone, delai_annulation_heures))'
+      'id, statut, client_nom, token_gestion, creneaux(debut, pharmacie_id, types_rdv(nom), pharmacies(nom, adresse, telephone, delai_annulation_heures))'
     )
     .eq('token_gestion', token)
     .single()
@@ -28,8 +28,11 @@ export default async function GestionRdvPage({
   const creneau = unwrapEmbed<{
     debut: string
     pharmacie_id: string
+    types_rdv: unknown
     pharmacies: unknown
   }>(reservation.creneaux)
+
+  const typeRdv = unwrapEmbed<{ nom: string }>(creneau?.types_rdv)
 
   return (
     <GestionRdvClient
@@ -40,6 +43,8 @@ export default async function GestionRdvPage({
         creneaux: creneau
           ? {
               debut: creneau.debut,
+              pharmacie_id: creneau.pharmacie_id,
+              motif: typeRdv?.nom ?? '',
               pharmacies: unwrapEmbed<{
                 nom: string
                 adresse: string
@@ -50,6 +55,7 @@ export default async function GestionRdvPage({
           : null,
       }}
       token={token}
+      maintenantIso={new Date().toISOString()}
     />
   )
 }

@@ -8,6 +8,7 @@ import { nomPharmacieAffiche } from '@/lib/pharmacie/nomAffiche'
 import { envoyerSms, normaliserNumeroFrancais } from '@/lib/sms/envoyerSms'
 import { unwrapEmbed } from '@/lib/supabase/unwrap'
 import { creneauADeLaPlace, recalculerStatutCreneau } from '@/lib/creneaux/recalculerStatutCreneau'
+import { variantesTelephone } from '@/lib/clients/lierReservations'
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -66,19 +67,36 @@ export async function POST(request: NextRequest) {
       .update({ nom: nomTrim, telephone: telephoneNormalise })
       .eq('id', role.id)
   } else {
-    const { data: client, error: clientError } = await supabaseAdmin
+    const { data: invites } = await supabaseAdmin
       .from('clients')
-      .insert({
-        nom: nomTrim,
-        telephone: telephoneNormalise,
-      })
       .select('id')
-      .single()
+      .is('auth_user_id', null)
+      .in('telephone', variantesTelephone(telephone))
+      .limit(1)
 
-    if (clientError || !client) {
-      return NextResponse.json({ error: 'Erreur création client' }, { status: 500 })
+    const inviteExistant = invites?.[0]
+
+    if (inviteExistant) {
+      await supabaseAdmin
+        .from('clients')
+        .update({ nom: nomTrim })
+        .eq('id', inviteExistant.id)
+      clientId = inviteExistant.id
+    } else {
+      const { data: client, error: clientError } = await supabaseAdmin
+        .from('clients')
+        .insert({
+          nom: nomTrim,
+          telephone: telephoneNormalise,
+        })
+        .select('id')
+        .single()
+
+      if (clientError || !client) {
+        return NextResponse.json({ error: 'Erreur création client' }, { status: 500 })
+      }
+      clientId = client.id
     }
-    clientId = client.id
   }
 
   const { data: reservation, error: resaError } = await supabaseAdmin

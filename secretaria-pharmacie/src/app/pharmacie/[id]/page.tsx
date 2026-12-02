@@ -8,10 +8,13 @@ export const dynamic = 'force-dynamic'
 
 export default async function FichePharmaciePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ type?: string; date?: string; heure?: string }>
 }) {
   const { id } = await params
+  const { type, date, heure } = await searchParams
   const supabase = await createClient()
 
   const { data: pharmacie } = await supabase
@@ -26,6 +29,7 @@ export default async function FichePharmaciePage({
     .from('types_rdv')
     .select('id, nom, duree_minutes')
     .eq('pharmacie_id', id)
+    .eq('actif', true)
 
   const role = await getUserRole()
   let clientConnecte: { nom: string; telephone: string } | null = null
@@ -58,6 +62,10 @@ export default async function FichePharmaciePage({
             pharmacieId={pharmacie.id}
             typesRdv={typesRdv ?? []}
             clientConnecte={clientConnecte}
+            telephonePharmacie={pharmacie.telephone ?? ''}
+            typeInitial={type ?? ''}
+            dateInitiale={date ?? ''}
+            heureInitiale={heure ?? ''}
           />
         </div>
       </div>
