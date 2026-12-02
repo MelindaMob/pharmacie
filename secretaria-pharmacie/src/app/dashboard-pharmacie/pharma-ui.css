@@ -115,6 +115,7 @@ html:has(.pharma-ui) { background: #E8F2FF; }
 .pharma-ui .ds-tile--coral { background: var(--ds-coral); }
 .pharma-ui .ds-tile--indigo { background: var(--ds-indigo); color: #fff; }
 .pharma-ui .ds-tile--sky { background: var(--ds-sky); }
+.pharma-ui .ds-tile--mint { background: var(--ds-mint); }
 
 /* Agenda : semaine (desktop) */
 .pharma-ui .ds-week { display: grid; grid-template-columns: 44px repeat(6, minmax(0, 1fr)); background: #fff; border-radius: 22px; box-shadow: 0 2px 0 var(--ds-line); overflow: hidden; }
@@ -154,7 +155,7 @@ html:has(.pharma-ui) { background: #E8F2FF; }
 /* Navigation */
 .pharma-ui .ds-side { display: none; }
 .pharma-ui .ds-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-radius: 26px 26px 0 0; box-shadow: 0 -4px 0 rgba(27,27,58,.06); display: flex; justify-content: space-around; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
-.pharma-ui .ds-bottom a, .pharma-ui .ds-bottom span.ds-nav-off { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 60px; padding: 8px 6px; border-radius: 18px; font-size: 11px; font-weight: 700; color: var(--ds-ink2); text-decoration: none; position: relative; }
+.pharma-ui .ds-bottom a, .pharma-ui .ds-bottom span.ds-nav-off { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 52px; padding: 8px 4px; border-radius: 18px; font-size: 10px; font-weight: 700; color: var(--ds-ink2); text-decoration: none; position: relative; }
 .pharma-ui .ds-bottom a[aria-current='page'] { background: var(--ds-ink); color: #fff; }
 .pharma-ui .ds-badge { min-width: 17px; height: 17px; border-radius: 9px; background: var(--ds-red); color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
 .pharma-ui .ds-bottom .ds-badge { position: absolute; top: 4px; right: 10px; }

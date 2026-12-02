@@ -174,6 +174,13 @@ export default async function AccueilPharmaciePage() {
                 <small>{gardeTuile}</small>
               </div>
             </Link>
+            <Link href="/dashboard-pharmacie/manquants" className="ds-tile ds-tile--mint">
+              <Icon name="box" size={30} />
+              <div>
+                <b>Manquants</b>
+                <small>Ajouter et suivre</small>
+              </div>
+            </Link>
             <Link href="/dashboard-pharmacie/parametres" className="ds-tile ds-tile--sky">
               <Icon name="settings" size={30} />
               <div>

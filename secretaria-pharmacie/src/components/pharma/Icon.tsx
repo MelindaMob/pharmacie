@@ -66,6 +66,12 @@ const PATHS = {
   ),
   logout: <path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  box: (
+    <>
+      <path d="M3 8l9-4 9 4v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+      <path d="M3 8l9 4 9-4M12 12v9" />
+    </>
+  ),
 } as const
 
 export type IconName = keyof typeof PATHS

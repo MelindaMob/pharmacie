@@ -66,7 +66,9 @@ export default async function DashboardNav({
           ? 'calendrier'
           : actif === 'garde'
             ? 'garde'
-            : 'accueil'
+            : actif === 'manquants'
+              ? 'manquants'
+              : 'accueil'
 
   const tousLesOnglets: (PharmaTab & { keysVisibles?: string[] })[] = [
     {
@@ -94,6 +96,12 @@ export default async function DashboardNav({
       href: '/dashboard-pharmacie/messages',
       icon: 'message' as IconName,
       badge: badgeMessages,
+    },
+    {
+      key: 'manquants',
+      label: 'Manquants',
+      href: '/dashboard-pharmacie/manquants',
+      icon: 'box' as IconName,
     },
     {
       key: 'parametres',
