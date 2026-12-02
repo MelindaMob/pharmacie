@@ -2,16 +2,17 @@ import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import { getUserRole } from '@/lib/auth/getRole'
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import DashboardNav from '../DashboardNav'
 import HorairesForm from '../HorairesForm'
 import HorairesExceptionnelsForm from './HorairesExceptionnelsForm'
-import GardeForm from './GardeForm'
 import CoordonneesForm from './CoordonneesForm'
 import EquipeForm from '../EquipeForm'
 import TypesRdvForm from '../TypesRdvForm'
 import DelaiAnnulationForm from '../DelaiAnnulationForm'
 import { compterNonLusPharmacie } from '@/lib/messages/nonLus'
 import { auMoinsUnJourOuvert } from '@/lib/pharmacie/onboarding'
+import Icon, { type IconName } from '@/components/pharma/Icon'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,7 +23,30 @@ const supabaseAdmin = createAdminClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
 
-export default async function ParametresPharmaciePage() {
+const SECTIONS: {
+  id: string
+  label: string
+  desc: string
+  icon: IconName
+  couleur: string
+  href?: string
+  gardeSeule?: boolean
+}[] = [
+  { id: 'coord', label: 'Coordonnées', desc: 'Adresse et téléphone de la pharmacie', icon: 'pharmacie', couleur: 'var(--ds-sky)', gardeSeule: true },
+  { id: 'horaires', label: 'Horaires d’ouverture', desc: 'Plages du matin et de l’après-midi', icon: 'clock', couleur: 'var(--ds-yellow)' },
+  { id: 'except', label: 'Fermetures et horaires exceptionnels', desc: 'Jours fériés, congés', icon: 'calendar', couleur: 'var(--ds-mint)' },
+  { id: 'equipe', label: 'Équipe (agendas)', desc: 'Qui reçoit les patients', icon: 'users', couleur: 'var(--ds-coral)' },
+  { id: 'types', label: 'Types de rendez-vous', desc: 'Durées, capacité, créneaux, équipe', icon: 'liste', couleur: 'var(--ds-sky)' },
+  { id: 'delai', label: 'Délai d’annulation', desc: 'Annulation en ligne ou par téléphone', icon: 'close', couleur: 'var(--ds-yellow)' },
+  { id: 'infos', label: 'Infos supplémentaires', desc: 'Ce que Léa peut dire aux patients', icon: 'info', couleur: 'var(--ds-mint)', href: '/dashboard-pharmacie/informations', gardeSeule: true },
+  { id: 'aide', label: 'Aide', desc: 'Ce que fait chaque section', icon: 'help', couleur: 'var(--ds-lilac)', href: '/dashboard-pharmacie/aide', gardeSeule: true },
+]
+
+export default async function ParametresPharmaciePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ section?: string }>
+}) {
   const role = await getUserRole()
   if (!role || role.role !== 'pharmacie') redirect('/connexion')
 
@@ -30,7 +54,7 @@ export default async function ParametresPharmaciePage() {
 
   const { data: pharmacie } = await supabase
     .from('pharmacies')
-    .select('horaires_ouverture, adresse, telephone, delai_annulation_heures, numero_garde, garde_seule')
+    .select('horaires_ouverture, adresse, telephone, delai_annulation_heures, garde_seule')
     .eq('id', role.id)
     .single()
 
@@ -51,7 +75,6 @@ export default async function ParametresPharmaciePage() {
     { data: fenetresData },
     { data: exceptionsData },
     { data: exceptions },
-    { data: gardesData },
     { data: professionnelsData },
     { data: liensEquipeData },
     { data: horairesProsData },
@@ -82,11 +105,6 @@ export default async function ParametresPharmaciePage() {
         .from('horaires_exceptionnels')
         .select('id, date, ferme, horaires_speciaux')
         .eq('pharmacie_id', role.id),
-      supabaseAdmin
-        .from('gardes_periodes')
-        .select('id, debut, fin')
-        .eq('pharmacie_id', role.id)
-        .gt('fin', new Date().toISOString()),
       supabaseAdmin
         .from('professionnels')
         .select('id, nom, actif')
@@ -132,74 +150,109 @@ export default async function ParametresPharmaciePage() {
   }
 
   const nbNonLus = await compterNonLusPharmacie(role.id)
+  const { section } = await searchParams
 
   const gardeSeule = !!pharmacie?.garde_seule
   const bloque = !gardeSeule && !auMoinsUnJourOuvert(pharmacie?.horaires_ouverture)
+  const sectionsVisibles = SECTIONS.filter((s) => !gardeSeule || s.gardeSeule)
+  const pane = section && sectionsVisibles.some((s) => s.id === section) ? section : 'coord'
 
   return (
     <DashboardNav actif="parametres" nbNonLus={nbNonLus} bloque={bloque}>
-      <div className="max-w-3xl">
-        {(!pharmacie?.adresse?.trim() || !pharmacie?.telephone?.trim()) && (
-          <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            Complétez votre adresse et votre téléphone : Léa les utilise au téléphone.
-          </div>
-        )}
-
-        {bloque && (
-          <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            Configurez et enregistrez vos horaires d&apos;ouverture ci-dessous pour débloquer le
-            reste du tableau de bord (calendrier, tchats, manquants, infos supplémentaires).
-          </div>
-        )}
-
-        <CoordonneesForm
-          pharmacieId={role.id}
-          adresseInitiale={pharmacie?.adresse ?? ''}
-          telephoneInitial={pharmacie?.telephone ?? ''}
-        />
-
-        {!gardeSeule && (
-          <>
+      <div className="ds-dtop">
+        <h1>Paramètres</h1>
+      </div>
+      {(!pharmacie?.adresse?.trim() || !pharmacie?.telephone?.trim()) && (
+        <div className="ds-alert">
+          Complétez votre adresse et votre téléphone : Léa les utilise au téléphone.
+        </div>
+      )}
+      {bloque && (
+        <div className="ds-alert">
+          Configurez et enregistrez vos horaires d&apos;ouverture ci-dessous pour débloquer le
+          reste du tableau de bord (calendrier, tchats, infos supplémentaires).
+        </div>
+      )}
+      <div className={`ds-rg${section ? ' has-section' : ''}`}>
+        <div className="ds-settings-list">
+          {sectionsVisibles.map((s) => {
+            const href = s.href ?? `/dashboard-pharmacie/parametres?section=${s.id}`
+            const courant = !s.href && pane === s.id
+            return (
+              <Link
+                key={s.id}
+                href={href}
+                className="ds-row-link"
+                aria-current={courant ? 'true' : undefined}
+              >
+                <span className="ds-row-link__ico" style={{ background: s.couleur }}>
+                  <Icon name={s.icon} />
+                </span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b style={{ display: 'block', fontSize: 16 }}>{s.label}</b>
+                  <span className="ds-mut" style={{ fontSize: 13 }}>
+                    {s.desc}
+                  </span>
+                </span>
+                <Icon name="chevronRight" />
+              </Link>
+            )
+          })}
+        </div>
+        <div className="ds-settings-pane">
+          {section ? (
+            <Link href="/dashboard-pharmacie/parametres" className="ds-back ds-back-params ds-mob">
+              <Icon name="chevronLeft" />
+              Paramètres
+            </Link>
+          ) : null}
+          {pane === 'coord' && (
+            <CoordonneesForm
+              pharmacieId={role.id}
+              adresseInitiale={pharmacie?.adresse ?? ''}
+              telephoneInitial={pharmacie?.telephone ?? ''}
+            />
+          )}
+          {!gardeSeule && pane === 'horaires' && (
             <HorairesForm
               pharmacieId={role.id}
               horairesInitiaux={pharmacie?.horaires_ouverture ?? {}}
             />
+          )}
+          {!gardeSeule && pane === 'except' && (
             <HorairesExceptionnelsForm pharmacieId={role.id} exceptions={exceptions ?? []} />
-          </>
-        )}
-        <GardeForm
-          pharmacieId={role.id}
-          numeroGarde={pharmacie?.numero_garde ?? null}
-          periodes={gardesData ?? []}
-        />
-        {!gardeSeule && (
-          <>
-        <EquipeForm
-          pharmacieId={role.id}
-          professionnels={professionnelsData ?? []}
-          horairesParPro={horairesParPro}
-        />
-        <TypesRdvForm
-          pharmacieId={role.id}
-          catalogue={catalogue ?? []}
-          typesRdv={(typesRdvData ?? []).filter((t) => t.catalogue_id != null) as {
-            id: string
-            catalogue_id: string
-            duree_minutes: number
-            capacite: number
-            actif: boolean
-          }[]}
-          fenetresParTypeId={fenetresParTypeId}
-          exceptionsParTypeId={exceptionsParTypeId}
-          equipe={professionnelsData ?? []}
-          equipeParTypeId={equipeParTypeId}
-        />
-        <DelaiAnnulationForm
-          pharmacieId={role.id}
-          delaiInitial={pharmacie?.delai_annulation_heures ?? 2}
-        />
-          </>
-        )}
+          )}
+          {!gardeSeule && pane === 'equipe' && (
+            <EquipeForm
+              pharmacieId={role.id}
+              professionnels={professionnelsData ?? []}
+              horairesParPro={horairesParPro}
+            />
+          )}
+          {!gardeSeule && pane === 'types' && (
+            <TypesRdvForm
+              pharmacieId={role.id}
+              catalogue={catalogue ?? []}
+              typesRdv={(typesRdvData ?? []).filter((t) => t.catalogue_id != null) as {
+                id: string
+                catalogue_id: string
+                duree_minutes: number
+                capacite: number
+                actif: boolean
+              }[]}
+              fenetresParTypeId={fenetresParTypeId}
+              exceptionsParTypeId={exceptionsParTypeId}
+              equipe={professionnelsData ?? []}
+              equipeParTypeId={equipeParTypeId}
+            />
+          )}
+          {!gardeSeule && pane === 'delai' && (
+            <DelaiAnnulationForm
+              pharmacieId={role.id}
+              delaiInitial={pharmacie?.delai_annulation_heures ?? 2}
+            />
+          )}
+        </div>
       </div>
     </DashboardNav>
   )

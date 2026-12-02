@@ -2,19 +2,18 @@
 
 import Link from 'next/link'
 import Logo from '@/components/Logo'
-import PharmacyCross from '@/components/PharmacyCross'
+import AuthFrame from '@/components/AuthFrame'
+import Icon from '@/components/pharma/Icon'
 
 export default function InscriptionChoixPage() {
   return (
-    <div className="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
-      <div className="ticket-perforation ui-panel w-full max-w-md p-6 sm:p-8 pb-10 rounded-t-2xl animate-fade-up">
+    <AuthFrame width="md">
+      <div className="ui-panel p-6 sm:p-8">
         <div className="flex justify-center mb-6">
           <Logo className="h-9 sm:h-10 w-auto" href="/" />
         </div>
 
-        <h1 className="font-[family-name:var(--font-display)] text-2xl text-center text-[var(--color-ink)] mb-2">
-          S&apos;inscrire
-        </h1>
+        <h1 className="text-[28px] text-center text-[var(--color-ink)] mb-2">S&apos;inscrire</h1>
         <p className="text-sm text-center text-[var(--color-ink-soft)] mb-6">
           Vous êtes une pharmacie ou un client ?
         </p>
@@ -22,28 +21,26 @@ export default function InscriptionChoixPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Link
             href="/inscription/pharmacie"
-            className="ui-panel p-5 text-left hover:border-[var(--color-primary)]/40 transition-colors group"
+            className="rounded-[22px] p-5 text-left bg-[var(--color-mint)] hover:brightness-95 transition group"
           >
-            <PharmacyCross className="w-6 h-6 text-[var(--color-accent)] mb-3" />
-            <p className="font-medium text-[var(--color-ink)] group-hover:text-[var(--color-primary)]">
-              Pharmacie
-            </p>
-            <p className="text-xs text-[var(--color-ink-soft)] mt-1 leading-relaxed">
+            <span className="inline-flex w-10 h-10 items-center justify-center rounded-[13px] bg-[var(--color-ink)] text-white mb-3">
+              <Icon name="plus" size={20} />
+            </span>
+            <p className="font-extrabold text-[var(--color-ink)]">Pharmacie</p>
+            <p className="text-xs text-[var(--color-ink)]/70 mt-1 leading-relaxed">
               Demander une démo et rejoindre Secretar.IA
             </p>
           </Link>
 
           <Link
             href="/inscription/client"
-            className="ui-panel p-5 text-left hover:border-[var(--color-primary)]/40 transition-colors group"
+            className="rounded-[22px] p-5 text-left bg-[var(--color-sky)] hover:brightness-95 transition group"
           >
-            <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-sm font-semibold mb-3">
-              C
+            <span className="inline-flex w-10 h-10 items-center justify-center rounded-[13px] bg-[var(--color-ink)] text-white mb-3">
+              <Icon name="users" size={20} />
             </span>
-            <p className="font-medium text-[var(--color-ink)] group-hover:text-[var(--color-primary)]">
-              Client
-            </p>
-            <p className="text-xs text-[var(--color-ink-soft)] mt-1 leading-relaxed">
+            <p className="font-extrabold text-[var(--color-ink)]">Client</p>
+            <p className="text-xs text-[var(--color-ink)]/70 mt-1 leading-relaxed">
               Créer un compte pour gérer vos rendez-vous
             </p>
           </Link>
@@ -51,11 +48,11 @@ export default function InscriptionChoixPage() {
 
         <p className="text-sm text-center mt-6 text-[var(--color-ink-soft)]">
           Déjà un compte ?{' '}
-          <Link href="/connexion" className="text-[var(--color-primary)] font-medium hover:underline">
+          <Link href="/connexion" className="text-[var(--color-primary)] font-bold hover:underline">
             Se connecter
           </Link>
         </p>
       </div>
-    </div>
+    </AuthFrame>
   )
 }

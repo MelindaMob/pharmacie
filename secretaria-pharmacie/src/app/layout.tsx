@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
-import { Fraunces, Public_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import Header from "@/components/Header";
 import AuthRedirectHandler from "@/components/AuthRedirectHandler";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
+  weight: ["600", "800"],
   variable: "--font-display",
 });
 
-const publicSans = Public_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
   variable: "--font-body",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -33,10 +29,10 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${fraunces.variable} ${publicSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body
-        className={`${fraunces.variable} ${publicSans.variable} ${plexMono.variable} font-[family-name:var(--font-body)] min-h-full flex flex-col`}
+        className={`${bricolage.variable} ${dmSans.variable} font-[family-name:var(--font-body)] min-h-full flex flex-col`}
       >
         <AuthRedirectHandler />
         <Header />

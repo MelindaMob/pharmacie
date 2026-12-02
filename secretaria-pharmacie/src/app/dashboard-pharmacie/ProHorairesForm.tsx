@@ -128,12 +128,12 @@ export default function ProHorairesForm({
                       <input type="time" value={plage.debut} onChange={(e) => majPlage(key, i, 'debut', e.target.value)} className="border rounded px-2 py-1 text-xs" />
                       <span className="text-xs text-gray-400">à</span>
                       <input type="time" value={plage.fin} onChange={(e) => majPlage(key, i, 'fin', e.target.value)} className="border rounded px-2 py-1 text-xs" />
-                      <button type="button" onClick={() => retirerPlage(key, i)} className="text-xs text-red-600 px-1" aria-label="Retirer cette plage">✕</button>
+                      <button type="button" onClick={() => retirerPlage(key, i)} className="ds-btn ds-btn--danger" style={{ padding: '7px 12px' }} aria-label="Retirer cette plage">Retirer</button>
                     </div>
                   ))}
                   <div className="flex gap-3">
-                    <button type="button" onClick={() => ajouterPlage(key)} className="text-[11px] underline text-gray-500">+ Ajouter une plage</button>
-                    <button type="button" onClick={() => copierSurTousLesJours(key)} className="text-[11px] underline text-gray-500">Copier sur tous les jours</button>
+                    <button type="button" onClick={() => ajouterPlage(key)} className="ds-btn ds-btn--ghost" style={{ padding: '7px 12px' }}>+ Ajouter une plage</button>
+                    <button type="button" onClick={() => copierSurTousLesJours(key)} className="ds-btn ds-btn--ghost" style={{ padding: '7px 12px' }}>Copier sur tous les jours</button>
                   </div>
                 </div>
               )}

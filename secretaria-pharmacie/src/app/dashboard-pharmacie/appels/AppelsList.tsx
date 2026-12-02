@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { format } from 'date-fns'
+import { formatDistanceToNow } from 'date-fns'
 import { fr } from 'date-fns/locale'
+import Icon from '@/components/pharma/Icon'
+import { formaterTelephoneFr, lienTel } from '@/lib/format/telephone'
 
 export type MessageAppel = {
   id: string
@@ -17,11 +19,11 @@ export type MessageAppel = {
 }
 
 const CATEGORIES: Record<string, { label: string; couleur: string }> = {
-  professionnel_sante: { label: 'Professionnel de santé', couleur: '#B33951' },
-  patient: { label: 'Patient', couleur: '#B45309' },
-  fournisseur: { label: 'Fournisseur', couleur: '#2563EB' },
-  autre: { label: 'Autre', couleur: '#6B7280' },
-  demarchage: { label: 'Démarchage', couleur: '#9CA3AF' },
+  professionnel_sante: { label: 'Professionnel de santé', couleur: 'var(--ds-coral)' },
+  patient: { label: 'Patient', couleur: 'var(--ds-yellow)' },
+  fournisseur: { label: 'Fournisseur', couleur: 'var(--ds-sky)' },
+  autre: { label: 'Autre', couleur: 'var(--ds-lilac)' },
+  demarchage: { label: 'Démarchage', couleur: '#E3DFD3' },
 }
 
 export default function AppelsList({ messages }: { messages: MessageAppel[] }) {
@@ -68,22 +70,21 @@ export default function AppelsList({ messages }: { messages: MessageAppel[] }) {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-3">
+      <div className="ds-tb" style={{ flexWrap: 'wrap' }}>
         {['tous', ...ordreCategories].map((cle) => (
           <button
             key={cle}
             type="button"
             onClick={() => setFiltre(cle)}
-            className={`text-xs rounded-full px-3 py-1 border ${
-              filtre === cle ? 'font-semibold bg-[var(--color-surface)]' : 'text-[var(--color-ink-soft)]'
-            }`}
+            className="ds-chip"
+            aria-pressed={filtre === cle}
           >
             {cle === 'tous' ? 'Tous' : CATEGORIES[cle].label} ({compte(cle)})
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-4 mb-4">
-        <label className="flex items-center gap-2 text-sm">
+      <div className="ds-tb">
+        <label className="ds-ck">
           <input
             type="checkbox"
             checked={masquerTraites}
@@ -94,59 +95,68 @@ export default function AppelsList({ messages }: { messages: MessageAppel[] }) {
         <select
           value={tri}
           onChange={(e) => setTri(e.target.value as 'recent' | 'ancien' | 'categorie')}
-          className="ui-input !w-auto !py-1.5 !px-2 text-sm"
+          className="ds-input"
           aria-label="Trier les messages"
+          style={{ width: 'auto' }}
         >
           <option value="recent">Plus récents d&apos;abord</option>
           <option value="ancien">Plus anciens d&apos;abord</option>
           <option value="categorie">Par catégorie</option>
         </select>
       </div>
-      {erreur && <p className="text-red-600 text-sm mb-3">{erreur}</p>}
+      {erreur && <p style={{ color: 'var(--ds-red)', fontSize: 14, marginBottom: 12 }}>{erreur}</p>}
       {visibles.length === 0 && (
-        <p className="text-sm text-[var(--color-ink-soft)]">Aucun message à afficher.</p>
+        <div className="ds-card" style={{ padding: 18 }}>
+          <b>Aucun message à afficher.</b>
+        </div>
       )}
-      <div className="space-y-3">
+      <div className="ds-grid-msg">
         {visibles.map((m) => {
           const cat = CATEGORIES[m.categorie] ?? CATEGORIES.autre
-          const qui = [m.demandeur_nom, m.organisme].filter(Boolean).join(' · ')
+          const qui = m.demandeur_nom || 'Appelant'
           return (
-            <div
-              key={m.id}
-              className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-xl p-4"
-              style={{ borderLeft: `4px solid ${cat.couleur}` }}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <div className="text-sm">
-                  <span className="font-medium">{qui || 'Appelant'}</span>
-                  {m.telephone && (
-                    <a href={`tel:${m.telephone}`} className="ml-2 underline text-[var(--color-ink-soft)]">
-                      {m.telephone}
-                    </a>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 text-xs">
-                  <span
-                    className="rounded-full px-2 py-0.5 border font-medium"
-                    style={{ borderColor: cat.couleur, color: cat.couleur }}
-                  >
-                    {cat.label}
-                  </span>
-                  <span className="text-[var(--color-ink-soft)]">
-                    {format(new Date(m.created_at), "EEEE d MMMM 'à' HH:mm", { locale: fr })}
-                  </span>
-                </div>
+            <article key={m.id} className={`ds-card ds-msg${m.traite ? ' dn' : ''}`}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="ds-pill" style={{ background: cat.couleur }}>
+                  {cat.label}
+                </span>
+                <span className="ds-mut" style={{ fontSize: 13 }}>
+                  {formatDistanceToNow(new Date(m.created_at), { addSuffix: true, locale: fr })}
+                </span>
               </div>
-              <p className="text-sm text-[var(--color-ink)] mb-3">{m.resume}</p>
-              <button
-                type="button"
-                disabled={enCours === m.id}
-                onClick={() => void basculer(m)}
-                className="text-xs underline text-[var(--color-ink-soft)]"
-              >
-                {m.traite ? 'Remettre à traiter' : 'Marquer comme traité'}
-              </button>
-            </div>
+              <b style={{ fontSize: 17 }}>
+                {qui}
+                {m.organisme ? (
+                  <span className="ds-mut" style={{ fontWeight: 500, fontSize: 14 }}>
+                    {' '}
+                    · {m.organisme}
+                  </span>
+                ) : null}
+              </b>
+              {m.telephone ? (
+                <div className="ds-numbox">
+                  <Icon name="phone" />
+                  <span className="ds-tel">{formaterTelephoneFr(m.telephone) || m.telephone}</span>
+                </div>
+              ) : null}
+              <div>{m.resume}</div>
+              <div className="ds-acts">
+                {m.telephone ? (
+                  <a className="ds-btn ds-btn--teal" href={lienTel(m.telephone)}>
+                    <Icon name="phone" />
+                    Rappeler
+                  </a>
+                ) : null}
+                <button
+                  type="button"
+                  disabled={enCours === m.id}
+                  onClick={() => void basculer(m)}
+                  className="ds-btn ds-btn--ghost"
+                >
+                  {m.traite ? 'Remettre à traiter' : 'Marquer comme traité'}
+                </button>
+              </div>
+            </article>
           )
         })}
       </div>

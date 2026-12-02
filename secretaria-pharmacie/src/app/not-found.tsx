@@ -8,10 +8,10 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 left-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-[var(--color-accent)]/10 blur-3xl" />
-        <div className="absolute top-40 -right-20 h-64 w-64 rounded-full bg-[var(--color-primary)]/10 blur-3xl" />
+        <span className="absolute -top-20 -left-10 w-72 h-72 rounded-full bg-[var(--color-coral)]" />
+        <span className="absolute top-32 -right-16 w-64 h-64 rounded-full bg-[var(--color-lilac)]" />
       </div>
 
       <div className="relative z-[1] flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-16 sm:py-24">
@@ -20,12 +20,8 @@ export default function NotFound() {
             <Logo className="h-10 sm:h-11 w-auto" />
           </div>
 
-          <p className="font-[family-name:var(--font-mono)] text-6xl sm:text-7xl font-medium text-[var(--color-primary)]/20 mb-2">
-            404
-          </p>
-          <h1 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-medium text-[var(--color-ink)] mb-2">
-            Page introuvable
-          </h1>
+          <p className="text-6xl sm:text-7xl font-extrabold text-[var(--color-ink)]/15 mb-2">404</p>
+          <h1 className="text-xl sm:text-2xl text-[var(--color-ink)] mb-2">Page introuvable</h1>
           <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed mb-8">
             Cette adresse n&apos;existe pas ou a été déplacée. Vérifiez l&apos;URL ou
             revenez à l&apos;accueil.

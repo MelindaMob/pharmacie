@@ -1,19 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --color-bg: #F3F6F4;
+  --color-bg: #E8F2FF;
   --color-surface: #FFFFFF;
-  --color-ink: #14231F;
-  --color-ink-soft: #4B5E58;
-  --color-primary: #1B4B66;
-  --color-primary-hover: #123A4E;
-  --color-accent: #1F8A5F;
-  --color-accent-soft: #E4F3EC;
-  --color-line: #D5DED9;
-  --color-warning-bg: #FDF3E0;
-  --color-warning-text: #92400E;
-  --shadow-soft: 0 1px 2px rgb(20 35 31 / 4%), 0 8px 24px rgb(20 35 31 / 5%);
-  --radius-panel: 1rem;
+  --color-ink: #1B1B3A;
+  --color-ink-soft: #55557A;
+  --color-primary: #007F6D;
+  --color-primary-hover: #005A4D;
+  --color-accent: #007F6D;
+  --color-accent-soft: #9BEBD3;
+  --color-line: rgba(27, 27, 58, 0.12);
+  --color-warning-bg: #FFF4C2;
+  --color-warning-text: #1B1B3A;
+  --color-sky: #8CD3FF;
+  --color-coral: #FF8A7A;
+  --color-yellow: #FFD54A;
+  --color-lilac: #CFC4FF;
+  --color-mint: #9BEBD3;
+  --color-indigo: #2B2A6B;
+  --color-red: #C62F1F;
+  --shadow-soft: 0 2px 0 var(--color-line);
+  --radius-panel: 22px;
 
   --background: var(--color-bg);
   --foreground: var(--color-ink);
@@ -22,118 +29,186 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: #007F6D;
+  --color-ink: #1B1B3A;
+  --color-sky: #8CD3FF;
+  --color-lilac: #CFC4FF;
+  --color-mint: #9BEBD3;
+  --color-yellow: #FFD54A;
+  --color-coral: #FF8A7A;
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 10% -10%, rgb(31 138 95 / 10%), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgb(27 75 102 / 9%), transparent 50%),
-    var(--color-bg);
-  background-attachment: fixed;
+  background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 500;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* Surfaces réutilisables */
 .ui-panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: #fff;
+  border: 0;
   border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 16px 40px rgba(27, 27, 58, 0.12);
 }
 
 .ui-input {
   width: 100%;
-  border: 1px solid var(--color-line);
-  border-radius: 0.75rem;
-  padding: 0.65rem 0.85rem;
-  font-size: 0.875rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-size: 16px;
+  font-weight: 500;
   background: var(--color-surface);
   color: var(--color-ink);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ui-input:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-line));
-  box-shadow: 0 0 0 3px rgb(27 75 102 / 12%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
 .ui-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   background: var(--color-primary);
   color: white;
-  border-radius: 0.75rem;
-  padding: 0.65rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: none;
 }
 
 .ui-btn-primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
 }
 
-.ui-btn-primary:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .ui-btn-primary:disabled {
   opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .ui-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-line);
-  border-radius: 0.75rem;
-  padding: 0.5rem 0.85rem;
-  font-size: 0.875rem;
-  color: var(--color-ink-soft);
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  gap: 8px;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+  cursor: pointer;
+  text-decoration: none;
 }
 
 .ui-btn-ghost:hover:not(:disabled) {
-  background: var(--color-accent-soft);
-  color: var(--color-ink);
+  background: var(--color-bg);
+}
+
+.ui-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+  color: var(--color-red);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-red);
+  cursor: pointer;
 }
 
 .ui-label {
   display: block;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
-  margin-bottom: 0.4rem;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-bottom: 5px;
 }
 
-/* Onglets dashboards — largeur/hauteur stables (pas de -mx qui saute au resize) */
+.ui-chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--color-surface);
+  box-shadow: 0 2px 0 var(--color-line);
+  cursor: pointer;
+  color: var(--color-ink);
+}
+
+.ui-chip.is-on {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.ui-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ui-mut {
+  color: var(--color-ink-soft);
+}
+
+/* Onglets dashboards client / admin */
 .dash-tab {
   position: relative;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  padding: 0.65rem 0.85rem;
-  font-size: 0.875rem;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.25;
   color: var(--color-ink-soft);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  border-radius: 12px;
+  min-height: 44px;
+  text-decoration: none;
 }
 .dash-tab:hover {
   color: var(--color-ink);
+  background: var(--color-bg);
 }
 .dash-tab--actif {
-  color: var(--color-primary);
-  font-weight: 500;
-  border-bottom-color: var(--color-primary);
+  color: #fff;
+  background: var(--color-ink);
 }
 
 .scrollbar-none {
@@ -258,10 +333,10 @@ body {
   font-family: var(--font-mono);
 }
 .rbc-day-slot .rbc-time-slot {
-  border-color: #F0F2F0 !important;
+  border-color: var(--color-line) !important;
 }
 .rbc-today {
-  background-color: var(--color-accent-soft) !important;
+  background-color: #FFFBF3 !important;
 }
 .rbc-current-time-indicator {
   background-color: var(--color-accent);
@@ -286,7 +361,7 @@ body {
   height: 100%;
 }
 .rbc-off-range-bg {
-  background: #FAFBFA;
+  background: transparent;
 }
 
 .calendar-shell {

@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { format } from 'date-fns'
+import { formatDistanceToNow } from 'date-fns'
 import { fr } from 'date-fns/locale'
+import Icon from '@/components/pharma/Icon'
+import { formaterTelephoneFr, lienTel } from '@/lib/format/telephone'
 
 export type MessageGarde = {
   id: string
@@ -30,13 +32,13 @@ const PRIORITES: Record<string, { label: string; couleur: string }> = {
   U: { label: 'U · Urgence médicale', couleur: '#7F1D1D' },
   P1: { label: 'P1 · Transmission immédiate', couleur: '#B33951' },
   P2: { label: 'P2 · Rappel prioritaire', couleur: '#B45309' },
-  P3: { label: 'P3 · Message différé', couleur: '#6B7280' },
+  P3: { label: 'P3 · Message différé', couleur: '#6B6A85' },
 }
 
 const ORDONNANCE_LIBELLE: Record<string, string> = {
   aujourdhui: "Ordonnance d'aujourd'hui",
   anterieure: 'Ordonnance antérieure',
-  date_inconnue: "Ordonnance, date inconnue",
+  date_inconnue: 'Ordonnance, date inconnue',
   illisible: 'Ordonnance illisible',
   absente: "Pas d'ordonnance",
 }
@@ -78,19 +80,17 @@ export default function MessagesGardeList({ messages }: { messages: MessageGarde
   const visibles = messages
     .filter((m) => !(masquerTraites && m.traite))
     .filter((m) => filtre === 'tous' || m.priorite === filtre)
-    .sort(
-      (a, b) => {
-        const parDate = new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        if (tri === 'recent') return parDate
-        if (tri === 'ancien') return -parDate
-        return (ORDRE[a.priorite] ?? 9) - (ORDRE[b.priorite] ?? 9) || parDate
-      }
-    )
+    .sort((a, b) => {
+      const parDate = new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      if (tri === 'recent') return parDate
+      if (tri === 'ancien') return -parDate
+      return (ORDRE[a.priorite] ?? 9) - (ORDRE[b.priorite] ?? 9) || parDate
+    })
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-4 mb-4">
-        <label className="flex items-center gap-2 text-sm">
+      <div className="ds-tb">
+        <label className="ds-ck">
           <input
             type="checkbox"
             checked={masquerTraites}
@@ -101,90 +101,158 @@ export default function MessagesGardeList({ messages }: { messages: MessageGarde
         <select
           value={filtre}
           onChange={(e) => setFiltre(e.target.value)}
-          className="ui-input !w-auto !py-1.5 !px-2 text-sm"
+          className="ds-input"
           aria-label="Filtrer par priorité"
+          style={{ width: 'auto' }}
         >
           <option value="tous">Toutes les priorités</option>
-          <option value="U">U</option>
-          <option value="P1">P1</option>
-          <option value="P2">P2</option>
-          <option value="P3">P3</option>
+          <option value="U">U · Urgence médicale</option>
+          <option value="P1">P1 · Transmission immédiate</option>
+          <option value="P2">P2 · Rappel prioritaire</option>
+          <option value="P3">P3 · Message différé</option>
         </select>
         <select
           value={tri}
           onChange={(e) => setTri(e.target.value as 'priorite' | 'recent' | 'ancien')}
-          className="ui-input !w-auto !py-1.5 !px-2 text-sm"
+          className="ds-input"
           aria-label="Trier les appels"
+          style={{ width: 'auto' }}
         >
           <option value="priorite">Trier par priorité</option>
-          <option value="recent">Plus récents d'abord</option>
-          <option value="ancien">Plus anciens d'abord</option>
+          <option value="recent">Plus récents d&apos;abord</option>
+          <option value="ancien">Plus anciens d&apos;abord</option>
         </select>
       </div>
-      {erreur && <p className="text-red-600 text-sm mb-3">{erreur}</p>}
+      {erreur && <p style={{ color: 'var(--ds-red)', fontSize: 14, marginBottom: 12 }}>{erreur}</p>}
       {visibles.length === 0 && (
-        <p className="text-sm text-[var(--color-ink-soft)]">Aucun appel à afficher.</p>
+        <div className="ds-card" style={{ padding: 18 }}>
+          <b>Aucun appel à afficher.</b>
+        </div>
       )}
-      <div className="space-y-3">
+      <div className="ds-grid-msg">
         {visibles.map((m) => {
           const prio = PRIORITES[m.priorite] ?? PRIORITES.P3
-          const details = [
-            m.appelant_type ? APPELANT_LIBELLE[m.appelant_type] : null,
-            m.demandeur_nom ? `Demandeur : ${m.demandeur_nom}` : null,
-            m.age_patient ? `Âge : ${m.age_patient}` : null,
-            m.ordonnance ? ORDONNANCE_LIBELLE[m.ordonnance] : null,
-            m.medicament ? `Médicament : ${m.medicament}` : null,
-            m.categorie ? `Catégorie : ${m.categorie}` : null,
-            m.type_delivrance
-              ? m.type_delivrance === 'premiere'
-                ? 'Première délivrance'
-                : 'Renouvellement'
-              : null,
-            m.traitement_restant ? `Traitement restant : ${m.traitement_restant}` : null,
-            m.motif ? `Motif : ${m.motif}` : null,
-            m.patient_a_risque ? `Patient à risque : ${m.patient_a_risque}` : null,
-            m.delai_souhaite ? `Délai souhaité : ${m.delai_souhaite}` : null,
-          ].filter(Boolean)
           return (
-            <div
-              key={m.id}
-              className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-xl p-4"
-              style={{ borderLeft: `4px solid ${prio.couleur}` }}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <div className="text-sm">
-                  <span className="font-medium">{m.patient_nom || 'Patient non nommé'}</span>
-                  {m.telephone && (
-                    <a href={`tel:${m.telephone}`} className="ml-2 underline text-[var(--color-ink-soft)]">
-                      {m.telephone}
-                    </a>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 text-xs">
-                  <span
-                    className="rounded-full px-2 py-0.5 border font-medium"
-                    style={{ borderColor: prio.couleur, color: prio.couleur }}
-                  >
-                    {prio.label}
-                  </span>
-                  <span className="text-[var(--color-ink-soft)]">
-                    {format(new Date(m.created_at), "EEEE d MMMM 'à' HH:mm", { locale: fr })}
-                  </span>
-                </div>
+            <article key={m.id} className={`ds-card ds-msg${m.traite ? ' dn' : ''}`}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <span className="ds-pill" style={{ background: prio.couleur, color: '#fff' }}>
+                  {prio.label}
+                </span>
+                <span className="ds-mut" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>
+                  {formatDistanceToNow(new Date(m.created_at), { addSuffix: true, locale: fr })}
+                </span>
               </div>
-              <p className="text-sm text-[var(--color-ink)] mb-2">{m.resume}</p>
-              {details.length > 0 && (
-                <p className="text-xs text-[var(--color-ink-soft)] mb-3">{details.join(' · ')}</p>
-              )}
-              <button
-                type="button"
-                disabled={enCours === m.id}
-                onClick={() => void basculer(m)}
-                className="text-xs underline text-[var(--color-ink-soft)]"
-              >
-                {m.traite ? 'Remettre à traiter' : 'Marquer comme traité'}
-              </button>
-            </div>
+              <div>
+                <b style={{ fontSize: 17 }}>{m.demandeur_nom || m.patient_nom || 'Appelant'}</b>
+                {m.appelant_type ? (
+                  <div className="ds-mut" style={{ fontSize: 13 }}>
+                    {APPELANT_LIBELLE[m.appelant_type] ?? m.appelant_type}
+                  </div>
+                ) : null}
+              </div>
+              {m.telephone ? (
+                <div className="ds-numbox">
+                  <Icon name="phone" />
+                  <span className="ds-tel">{formaterTelephoneFr(m.telephone) || m.telephone}</span>
+                </div>
+              ) : null}
+              <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px', fontSize: 14, margin: 0 }}>
+                {m.patient_nom ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Patient
+                    </dt>
+                    <dd style={{ margin: 0 }}>
+                      {m.patient_nom}
+                      {m.age_patient ? ` · ${m.age_patient}` : ''}
+                    </dd>
+                  </>
+                ) : null}
+                {m.medicament ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Médicament
+                    </dt>
+                    <dd style={{ margin: 0 }}>{m.medicament}</dd>
+                  </>
+                ) : null}
+                {m.ordonnance ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Ordonnance
+                    </dt>
+                    <dd style={{ margin: 0 }}>{ORDONNANCE_LIBELLE[m.ordonnance] ?? m.ordonnance}</dd>
+                  </>
+                ) : null}
+                {m.delai_souhaite ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Délai souhaité
+                    </dt>
+                    <dd style={{ margin: 0 }}>{m.delai_souhaite}</dd>
+                  </>
+                ) : null}
+                {m.categorie ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Catégorie
+                    </dt>
+                    <dd style={{ margin: 0 }}>{m.categorie}</dd>
+                  </>
+                ) : null}
+                {m.type_delivrance ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Délivrance
+                    </dt>
+                    <dd style={{ margin: 0 }}>
+                      {m.type_delivrance === 'premiere' ? 'Première délivrance' : 'Renouvellement'}
+                    </dd>
+                  </>
+                ) : null}
+                {m.traitement_restant ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Traitement restant
+                    </dt>
+                    <dd style={{ margin: 0 }}>{m.traitement_restant}</dd>
+                  </>
+                ) : null}
+                {m.motif ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Motif
+                    </dt>
+                    <dd style={{ margin: 0 }}>{m.motif}</dd>
+                  </>
+                ) : null}
+                {m.patient_a_risque ? (
+                  <>
+                    <dt className="ds-mut" style={{ fontWeight: 700 }}>
+                      Patient à risque
+                    </dt>
+                    <dd style={{ margin: 0 }}>{m.patient_a_risque}</dd>
+                  </>
+                ) : null}
+              </dl>
+              <div>{m.resume}</div>
+              <div className="ds-acts">
+                {m.telephone ? (
+                  <a className="ds-btn ds-btn--teal" href={lienTel(m.telephone)}>
+                    <Icon name="phone" />
+                    Rappeler
+                  </a>
+                ) : null}
+                <button
+                  type="button"
+                  disabled={enCours === m.id}
+                  onClick={() => void basculer(m)}
+                  className="ds-btn ds-btn--ghost"
+                >
+                  {m.traite ? 'Remettre à traiter' : 'Marquer comme traité'}
+                </button>
+              </div>
+            </article>
           )
         })}
       </div>

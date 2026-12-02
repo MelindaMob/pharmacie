@@ -252,14 +252,15 @@ export default function CreneauxDisponibles({
     setConfirmation(`Rendez-vous confirmé le ${data.dateFormatee}.`)
   }
 
-  const inputClass =
-    'w-full border border-[var(--color-line)] rounded-lg px-3 py-2.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent'
+  const inputClass = 'ui-input'
 
   if (confirmation) {
     return (
-      <div className="ticket-perforation bg-[var(--color-accent-soft)] border border-[var(--color-accent)]/30 rounded-t-xl p-6 pb-8 text-center">
-        <PharmacyCross className="w-6 h-6 text-[var(--color-accent)] mx-auto mb-3" />
-        <p className="font-medium text-[var(--color-ink)]">{confirmation}</p>
+      <div className="bg-[var(--color-mint)] rounded-[22px] p-6 text-center">
+        <span className="inline-flex w-10 h-10 items-center justify-center rounded-[13px] bg-[var(--color-ink)] text-white mx-auto mb-3">
+          <PharmacyCross className="w-5 h-5" />
+        </span>
+        <p className="font-extrabold text-[var(--color-ink)]">{confirmation}</p>
         <p className="text-sm text-[var(--color-ink-soft)] mt-2 leading-relaxed">
           Un SMS de confirmation vient de vous être envoyé, avec un lien pour gérer ou annuler
           votre rendez-vous si besoin.
@@ -275,7 +276,7 @@ export default function CreneauxDisponibles({
       </h2>
 
       <div className="mb-4">
-        <label className="block text-xs uppercase tracking-wide text-[var(--color-ink-soft)] mb-1.5">
+        <label className="ui-label">
           Motif du rendez-vous
         </label>
         <select
@@ -297,7 +298,7 @@ export default function CreneauxDisponibles({
 
       <div className="mb-4 grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs uppercase tracking-wide text-[var(--color-ink-soft)] mb-1.5">
+          <label className="ui-label">
             Date souhaitée
           </label>
           <input
@@ -309,11 +310,11 @@ export default function CreneauxDisponibles({
               setResultatRecherche(null)
               setCreneauSelectionne(null)
             }}
-            className={`${inputClass} font-[family-name:var(--font-mono)]`}
+            className={`${inputClass} tabular-nums`}
           />
         </div>
         <div>
-          <label className="block text-xs uppercase tracking-wide text-[var(--color-ink-soft)] mb-1.5">
+          <label className="ui-label">
             Heure (optionnel)
           </label>
           <input
@@ -324,7 +325,7 @@ export default function CreneauxDisponibles({
               setResultatRecherche(null)
               setCreneauSelectionne(null)
             }}
-            className={`${inputClass} font-[family-name:var(--font-mono)]`}
+            className={`${inputClass} tabular-nums`}
           />
         </div>
       </div>
@@ -333,7 +334,7 @@ export default function CreneauxDisponibles({
         type="button"
         onClick={() => void lancerRecherche()}
         disabled={rechercheEnCours || !typeSelectionne}
-        className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-2.5 rounded-lg text-sm font-medium transition-colors mb-6 disabled:opacity-50"
+        className="ui-btn-primary w-full mb-6"
       >
         {rechercheEnCours ? 'Recherche en cours…' : 'Rechercher un créneau'}
       </button>
@@ -358,10 +359,8 @@ export default function CreneauxDisponibles({
                 type="button"
                 key={c.id}
                 onClick={() => setCreneauSelectionne(c)}
-                className={`font-[family-name:var(--font-mono)] px-3 py-1.5 rounded-md border text-sm transition-colors ${
-                  creneauSelectionne?.id === c.id
-                    ? 'bg-[var(--color-accent)] border-[var(--color-accent)] text-white'
-                    : 'bg-[var(--color-surface)] border-[var(--color-line)] hover:border-[var(--color-accent)]'
+                className={`ui-chip tabular-nums ${
+                  creneauSelectionne?.id === c.id ? 'is-on' : ''
                 }`}
               >
                 {format(new Date(c.debut), 'HH:mm')}
@@ -550,7 +549,7 @@ export default function CreneauxDisponibles({
               type="button"
               onClick={reserver}
               disabled={loading}
-              className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-2.5 rounded-lg text-sm font-medium disabled:opacity-50 transition-colors"
+              className="ui-btn-primary w-full"
             >
               {loading ? 'Réservation...' : 'Confirmer le rendez-vous'}
             </button>

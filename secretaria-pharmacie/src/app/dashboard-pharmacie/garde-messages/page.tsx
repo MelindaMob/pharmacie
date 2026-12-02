@@ -4,11 +4,11 @@ import { redirect } from 'next/navigation'
 import DashboardNav from '../DashboardNav'
 import MessagesGardeList, { type MessageGarde } from './MessagesGardeList'
 import RetentionGarde from './RetentionGarde'
+import GardeForm from '../parametres/GardeForm'
 import { compterNonLusPharmacie } from '@/lib/messages/nonLus'
 
 export const dynamic = 'force-dynamic'
 
-// Table à RLS sans policy : lecture côté serveur avec la clé service role, filtrée par pharmacie.
 const supabaseAdmin = createAdminClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -18,10 +18,9 @@ export default async function MessagesGardePage() {
   const role = await getUserRole()
   if (!role || role.role !== 'pharmacie') redirect('/connexion')
 
-  // Efface d'abord les appels plus vieux que la durée choisie.
   await supabaseAdmin.rpc('purger_messages_garde', { p_pharmacie_id: role.id })
 
-  const [nbNonLus, { data }, { data: pharmacie }] = await Promise.all([
+  const [nbNonLus, { data }, { data: pharmacie }, { data: gardesData }] = await Promise.all([
     compterNonLusPharmacie(role.id),
     supabaseAdmin
       .from('messages_garde')
@@ -33,21 +32,32 @@ export default async function MessagesGardePage() {
       .limit(200),
     supabaseAdmin
       .from('pharmacies')
-      .select('garde_retention_heures')
+      .select('garde_retention_heures, numero_garde')
       .eq('id', role.id)
       .single(),
+    supabaseAdmin
+      .from('gardes_periodes')
+      .select('id, debut, fin')
+      .eq('pharmacie_id', role.id)
+      .gt('fin', new Date().toISOString()),
   ])
 
   return (
     <DashboardNav actif="garde" nbNonLus={nbNonLus}>
-      <div className="max-w-3xl">
-        <h1 className="text-lg font-semibold text-[var(--color-ink)] mb-1">Appels de garde</h1>
-        <p className="text-sm text-[var(--color-ink-soft)] mb-4">
-          Résumé écrit de chaque appel reçu pendant la garde, à rappeler si vous le jugez nécessaire.
-        </p>
-        <RetentionGarde valeur={pharmacie?.garde_retention_heures ?? 48} />
-        <MessagesGardeList messages={(data ?? []) as MessageGarde[]} />
+      <div className="ds-dtop">
+        <h1>Garde</h1>
       </div>
+      <GardeForm
+        pharmacieId={role.id}
+        numeroGarde={pharmacie?.numero_garde ?? null}
+        periodes={gardesData ?? []}
+      />
+      <h2 style={{ margin: '26px 0 8px' }}>Appels reçus pendant la garde</h2>
+      <p className="ds-mut" style={{ margin: '0 0 14px', maxWidth: '60ch' }}>
+        Résumé écrit de chaque appel reçu pendant la garde, à rappeler si vous le jugez nécessaire.
+      </p>
+      <RetentionGarde valeur={pharmacie?.garde_retention_heures ?? 48} />
+      <MessagesGardeList messages={(data ?? []) as MessageGarde[]} />
     </DashboardNav>
   )
 }

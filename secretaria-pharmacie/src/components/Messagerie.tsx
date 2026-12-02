@@ -16,10 +16,12 @@ export default function Messagerie({
   reservationId,
   role,
   embedded = false,
+  theme,
 }: {
   reservationId: string
   role: 'pharmacie' | 'client'
   embedded?: boolean
+  theme?: 'ds'
 }) {
   const [messages, setMessages] = useState<Message[]>([])
   const [nouveauMessage, setNouveauMessage] = useState('')
@@ -94,25 +96,31 @@ export default function Messagerie({
     return <p className="text-sm text-gray-500">Chargement des messages...</p>
   }
 
-  return (
-    <div className={embedded ? '' : 'border rounded-lg p-4'}>
-      {!embedded && <h3 className="font-semibold text-sm mb-3">Tchats</h3>}
+  const ds = theme === 'ds'
 
-      <div className="space-y-2 max-h-64 overflow-y-auto mb-3">
+  return (
+    <div className={embedded ? '' : ds ? 'ds-card ds-pane' : 'border rounded-lg p-4'}>
+      {!embedded && !ds && <h3 className="font-semibold text-sm mb-3">Tchats</h3>}
+
+      <div className={ds ? 'ds-chat-thread' : 'space-y-2 max-h-64 overflow-y-auto mb-3'}>
         {messages.length === 0 && (
-          <p className="text-sm text-gray-500">Aucun message pour ce rendez-vous.</p>
+          <p className={ds ? 'ds-mut' : 'text-sm text-gray-500'}>Aucun message pour ce rendez-vous.</p>
         )}
         {messages.map((m) => {
           const estMoi = m.expediteur === role
           return (
             <div key={m.id} className={`flex ${estMoi ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
-                  estMoi ? 'bg-black text-white' : 'bg-gray-100 text-gray-900'
-                }`}
+                className={
+                  ds
+                    ? `ds-bubble ${estMoi ? 'ds-bubble--pharma' : 'ds-bubble--client'}`
+                    : `max-w-[75%] rounded-lg px-3 py-2 text-sm ${
+                        estMoi ? 'bg-black text-white' : 'bg-gray-100 text-gray-900'
+                      }`
+                }
               >
                 <p>{m.contenu}</p>
-                <p className={`text-xs mt-1 ${estMoi ? 'text-gray-300' : 'text-gray-500'}`}>
+                <p className={ds ? 'ds-mut' : `text-xs mt-1 ${estMoi ? 'text-gray-300' : 'text-gray-500'}`} style={ds ? { fontSize: 11, color: estMoi ? 'rgba(255,255,255,.75)' : undefined, marginTop: 4 } : undefined}>
                   {formatDistanceToNow(new Date(m.created_at), { addSuffix: true, locale: fr })}
                 </p>
               </div>
@@ -128,13 +136,14 @@ export default function Messagerie({
           value={nouveauMessage}
           onChange={(e) => setNouveauMessage(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && envoyer()}
-          className="flex-1 border rounded px-3 py-2 text-sm"
+          className={ds ? 'ds-input' : 'flex-1 border rounded px-3 py-2 text-sm'}
+          aria-label="Message"
         />
         <button
           type="button"
           onClick={envoyer}
           disabled={loading || !nouveauMessage.trim()}
-          className="bg-black text-white px-4 py-2 rounded text-sm disabled:opacity-50"
+          className={ds ? 'ds-btn ds-btn--teal' : 'bg-black text-white px-4 py-2 rounded text-sm disabled:opacity-50'}
         >
           Envoyer
         </button>

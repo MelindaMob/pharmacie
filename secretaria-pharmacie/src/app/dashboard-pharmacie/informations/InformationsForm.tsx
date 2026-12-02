@@ -159,7 +159,8 @@ export default function InformationsForm({
                 <button
                   type="button"
                   onClick={() => supprimer(info.id)}
-                  className="underline text-red-600 text-xs shrink-0"
+                  className="ds-btn ds-btn--ghost"
+                  style={{ padding: '7px 12px' }}
                 >
                   Supprimer
                 </button>

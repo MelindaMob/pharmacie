@@ -63,13 +63,10 @@ export default async function ManquantsPage() {
 
   return (
     <DashboardNav actif="manquants" nbNonLus={nbNonLus}>
-      <div className="max-w-3xl">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-lg font-semibold text-[var(--color-ink)]">Produits manquants</h1>
-          <a
-            href="/dashboard-pharmacie/aide#manquants"
-            className="text-xs underline text-[var(--color-ink-soft)]"
-          >
+      <div>
+        <div className="ds-dtop">
+          <h1>Produits manquants</h1>
+          <a href="/dashboard-pharmacie/aide#manquants" className="ds-mut" style={{ fontSize: 13 }}>
             Aide
           </a>
         </div>

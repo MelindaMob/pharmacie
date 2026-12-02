@@ -53,7 +53,7 @@ export default function GestionPharmacies({
   }
 
   return (
-    <div className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-lg p-4">
+    <div className="ui-panel p-4 sm:p-5">
       <h2 className="font-semibold text-[var(--color-ink)] mb-3">Pharmacies clientes</h2>
 
       <div className="overflow-x-auto">

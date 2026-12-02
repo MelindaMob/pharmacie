@@ -371,7 +371,8 @@ export default function TypesRdvForm({
                         <button
                           type="button"
                           onClick={() => toggleOuvert(item.id)}
-                          className="text-xs underline text-gray-500 shrink-0 py-1"
+                          className="ds-btn ds-btn--ghost"
+                          style={{ padding: '7px 12px' }}
                         >
                           {estOuvert
                             ? 'Masquer'

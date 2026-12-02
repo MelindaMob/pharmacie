@@ -42,7 +42,7 @@ export default async function FichePharmaciePage({
   }
 
   return (
-    <div className="min-h-screen py-8 sm:py-10 px-4">
+    <div className="py-8 sm:py-10 px-4">
       <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-[300px_1fr] gap-5 sm:gap-6 items-start">
         <div className="md:sticky md:top-20">
           <PharmacyTicketCard

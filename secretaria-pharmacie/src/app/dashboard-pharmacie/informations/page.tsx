@@ -1,11 +1,12 @@
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { getUserRole } from '@/lib/auth/getRole'
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import DashboardNav from '../DashboardNav'
 import InformationsForm from './InformationsForm'
-import ServicesForm from './ServicesForm'
 import { compterNonLusPharmacie } from '@/lib/messages/nonLus'
 import { horairesSontConfigures } from '@/lib/pharmacie/onboarding'
+import Icon from '@/components/pharma/Icon'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,34 +31,19 @@ export default async function InformationsPage() {
     .eq('pharmacie_id', role.id)
     .order('created_at', { ascending: false })
 
-  const { data: pharma } = await supabaseAdmin
-    .from('pharmacies')
-    .select('services_proposes')
-    .eq('id', role.id)
-    .single()
-
   return (
     <DashboardNav actif="informations" nbNonLus={nbNonLus}>
-      <div className="max-w-2xl">
-        <div className="flex items-center justify-between mb-1">
-          <h1 className="text-lg font-semibold text-[var(--color-ink)]">
-            Infos supplémentaires
-          </h1>
-          <a
-            href="/dashboard-pharmacie/aide#infos-supplementaires"
-            className="text-xs underline text-[var(--color-ink-soft)]"
-          >
-            Aide
-          </a>
-        </div>
-
-        <ServicesForm
-          pharmacieId={role.id}
-          servicesInitiaux={(pharma?.services_proposes as string[] | null) ?? []}
-        />
-
-        <InformationsForm pharmacieId={role.id} infos={data ?? []} />
+      <Link href="/dashboard-pharmacie/parametres" className="ds-back">
+        <Icon name="chevronLeft" />
+        Paramètres
+      </Link>
+      <div className="ds-dtop">
+        <h1>Infos supplémentaires</h1>
+        <a href="/dashboard-pharmacie/aide#infos-supplementaires" className="ds-mut" style={{ fontSize: 13 }}>
+          Aide
+        </a>
       </div>
+      <InformationsForm pharmacieId={role.id} infos={data ?? []} />
     </DashboardNav>
   )
 }

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
+import Icon from '@/components/pharma/Icon'
 
 type Periode = { id: string; debut: string; fin: string }
 
@@ -46,6 +47,10 @@ export default function GardeForm({
     .filter((p) => new Date(p.fin).getTime() > maintenant)
     .sort((a, b) => new Date(a.debut).getTime() - new Date(b.debut).getTime())
 
+  const periodeEnCours = periodesAVenir.find((p) => new Date(p.debut).getTime() <= maintenant)
+  const gardeActive = numeroOk && !!periodeEnCours
+  const prochaine = periodesAVenir.find((p) => new Date(p.debut).getTime() > maintenant)
+
   const ajouter = async () => {
     if (!debut || !fin) {
       setErreur('Choisissez un début et une fin')
@@ -55,8 +60,6 @@ export default function GardeForm({
     setErreur('')
     setMessage('')
 
-    // new Date("yyyy-MM-ddTHH:mm") est interprété dans le fuseau du navigateur
-    // (France pour les pharmaciens), puis converti en UTC pour la base.
     const res = await fetch('/api/pharmacie/garde-periodes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -122,125 +125,149 @@ export default function GardeForm({
     router.refresh()
   }
 
+  const libellePeriode = (p: Periode) =>
+    `${format(new Date(p.debut), "EEE d MMM 'à' H'h'mm", { locale: fr })}`
+
   return (
-    <div className="ui-panel p-4 sm:p-5 mb-6">
-      <div className="flex items-center justify-between mb-2">
-        <h2 className="font-medium text-[var(--color-ink)]">Mode garde</h2>
-        <a
-          href="/dashboard-pharmacie/aide#garde"
-          className="text-xs underline text-[var(--color-ink-soft)]"
-        >
-          Aide
-        </a>
-      </div>
-      <p className="text-sm text-[var(--color-ink-soft)] mb-4">
-        Pendant les périodes programmées ci-dessous, Paul fait le tri entre les vraies urgences
-        (transférées à la pharmacie de garde) et les autres appels. En dehors de ces périodes,
-        Paul fonctionne normalement.
-      </p>
-
-      <div className="mb-4">
-        <label className="ui-label">Numéro de transfert des urgences (garde)</label>
-        <input
-          type="tel"
-          value={numeroGardeSaisi}
-          onChange={(e) => setNumeroGardeSaisi(e.target.value)}
-          className="ui-input"
-          inputMode="tel"
-          placeholder="Ex : +33652107571"
-        />
-        <p className="text-xs text-[var(--color-ink-soft)] mt-1.5">
-          C&apos;est le numéro vers lequel Léa transfère les appels urgents quand votre pharmacie
-          est de garde. Vérifiez-le avant chaque période de garde.
-        </p>
-        <button
-          type="button"
-          onClick={enregistrerNumero}
-          disabled={loadingNumero}
-          className="ui-btn-primary w-full sm:w-auto mt-3"
-        >
-          {loadingNumero ? 'Enregistrement...' : 'Enregistrer le numéro'}
-        </button>
-        {erreurNumero && <p className="text-red-600 text-sm mt-2">{erreurNumero}</p>}
-        {messageNumero && (
-          <p className="text-sm text-[var(--color-accent)] mt-2">{messageNumero}</p>
-        )}
-      </div>
-
-      {!numeroOk && (
-        <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Le numéro de la pharmacie de garde n&apos;est pas encore renseigné. Enregistrez-le
-          ci-dessus pour pouvoir programmer une période de garde.
-        </div>
-      )}
-
-      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 mb-4">
-        <div className="w-full sm:w-auto">
-          <label className="ui-label">Début</label>
-          <input
-            type="datetime-local"
-            value={debut}
-            onChange={(e) => setDebut(e.target.value)}
-            className="ui-input"
-            disabled={!numeroOk}
-          />
-        </div>
-        <div className="w-full sm:w-auto">
-          <label className="ui-label">Fin</label>
-          <input
-            type="datetime-local"
-            value={fin}
-            min={debut}
-            onChange={(e) => setFin(e.target.value)}
-            className="ui-input"
-            disabled={!numeroOk}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={ajouter}
-          disabled={loading || !numeroOk}
-          className="ui-btn-primary w-full sm:w-auto disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          {loading ? 'Enregistrement…' : 'Programmer la garde'}
-        </button>
-      </div>
-
-      {erreur && <p className="text-red-600 text-sm mb-3">{erreur}</p>}
-      {message && <p className="text-sm text-[var(--color-accent)] mb-3">{message}</p>}
-
-      <div className="space-y-1">
-        {periodesAVenir.length === 0 && (
-          <p className="text-sm text-[var(--color-ink-soft)]">Aucune période de garde programmée.</p>
-        )}
-        {periodesAVenir.map((p) => {
-          const enCours = new Date(p.debut).getTime() <= maintenant
-          return (
-            <div
-              key={p.id}
-              className="flex flex-col sm:flex-row sm:justify-between sm:items-center text-sm py-1.5 border-b border-[var(--color-line)] last:border-0 gap-1 sm:gap-3"
-            >
-              <span>
-                {format(new Date(p.debut), "EEE d MMM 'à' HH:mm", { locale: fr })} →{' '}
-                {format(new Date(p.fin), "EEE d MMM 'à' HH:mm", { locale: fr })}
-              </span>
-              <span className="flex items-center gap-3">
-                {enCours && (
-                  <span className="text-xs font-medium text-amber-900 bg-amber-100 px-2 py-0.5 rounded">
-                    En cours
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => supprimer(p.id)}
-                  className="text-red-600 text-xs underline shrink-0"
-                >
-                  {enCours ? 'Arrêter / retirer' : 'Retirer'}
-                </button>
-              </span>
+    <div className="ds-garde">
+      <div className="ds-deco" style={{ top: -90, right: -70, width: 260, height: 260, background: 'var(--ds-indigo-soft)' }} />
+      <div className="ds-deco" style={{ top: 34, right: 46, width: 14, height: 14, background: 'var(--ds-yellow)' }} />
+      <div className="ds-gg">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <h2>Mode garde</h2>
+          <p className="ds-mut" style={{ margin: 0, maxWidth: '44ch' }}>
+            Pendant les périodes programmées, Paul fait le tri entre les vraies urgences
+            (transférées à la pharmacie de garde) et les autres appels. En dehors de ces périodes,
+            Paul fonctionne normalement.
+          </p>
+          <div className="ds-garde__box">
+            <div className="ds-sec" style={{ color: 'var(--ds-yellow)' }}>
+              Statut
             </div>
-          )
-        })}
+            <div style={{ fontFamily: 'var(--ds-display)', fontWeight: 800, fontSize: 26 }}>
+              {gardeActive ? 'Garde active' : 'Garde inactive'}
+            </div>
+            <div className="ds-mut" style={{ fontSize: 13 }}>
+              {gardeActive && periodeEnCours
+                ? `Jusqu’à ${format(new Date(periodeEnCours.fin), "EEE d MMM 'à' H'h'mm", { locale: fr })}`
+                : prochaine
+                  ? `Prochaine garde : ${libellePeriode(prochaine)}`
+                  : 'Aucune période programmée'}
+            </div>
+          </div>
+          <div>
+            <label className="ds-label" htmlFor="g1">
+              Numéro de transfert des urgences (garde)
+            </label>
+            <input
+              id="g1"
+              type="tel"
+              value={numeroGardeSaisi}
+              onChange={(e) => setNumeroGardeSaisi(e.target.value)}
+              className="ds-input"
+              inputMode="tel"
+              placeholder="Ex : +33652107571"
+            />
+            <span className="ds-mut" style={{ fontSize: 13 }}>
+              Vérifiez-le avant chaque période de garde.
+            </span>
+            <div style={{ marginTop: 12 }}>
+              <button
+                type="button"
+                onClick={enregistrerNumero}
+                disabled={loadingNumero}
+                className="ds-btn ds-btn--yellow"
+              >
+                {loadingNumero ? 'Enregistrement...' : 'Enregistrer le numéro'}
+              </button>
+            </div>
+            {erreurNumero && <p style={{ color: '#FFB4A8', fontSize: 14, marginTop: 8 }}>{erreurNumero}</p>}
+            {messageNumero && <p style={{ fontSize: 14, marginTop: 8 }}>{messageNumero}</p>}
+          </div>
+          {!numeroOk && (
+            <div className="ds-alert">
+              Le numéro de la pharmacie de garde n&apos;est pas encore renseigné. Enregistrez-le
+              ci-dessus pour pouvoir programmer une période de garde.
+            </div>
+          )}
+        </div>
+
+        <div>
+          <h2 style={{ marginBottom: 10 }}>Périodes de garde</h2>
+          <div className="ds-garde__box" style={{ marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ flex: 1, minWidth: 140 }}>
+                <label className="ds-label" htmlFor="g2">
+                  Début
+                </label>
+                <input
+                  id="g2"
+                  type="datetime-local"
+                  value={debut}
+                  onChange={(e) => setDebut(e.target.value)}
+                  className="ds-input"
+                  disabled={!numeroOk}
+                />
+              </div>
+              <div style={{ flex: 1, minWidth: 140 }}>
+                <label className="ds-label" htmlFor="g3">
+                  Fin
+                </label>
+                <input
+                  id="g3"
+                  type="datetime-local"
+                  value={fin}
+                  min={debut}
+                  onChange={(e) => setFin(e.target.value)}
+                  className="ds-input"
+                  disabled={!numeroOk}
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={ajouter}
+              disabled={loading || !numeroOk}
+              className="ds-btn ds-btn--yellow"
+              style={{ marginTop: 12 }}
+            >
+              <Icon name="plus" />
+              {loading ? 'Enregistrement…' : 'Programmer'}
+            </button>
+            {erreur && <p style={{ color: '#FFB4A8', fontSize: 14, marginTop: 8 }}>{erreur}</p>}
+            {message && <p style={{ fontSize: 14, marginTop: 8 }}>{message}</p>}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {periodesAVenir.length === 0 && <p className="ds-mut">Aucune période programmée.</p>}
+            {periodesAVenir.map((p) => {
+              const enCours = new Date(p.debut).getTime() <= maintenant
+              return (
+                <div key={p.id} className="ds-periode">
+                  <div>
+                    <b>{libellePeriode(p)}</b>
+                    <div className="ds-mut" style={{ fontSize: 13 }}>
+                      jusqu’à {format(new Date(p.fin), "EEE d MMM 'à' H'h'mm", { locale: fr })}
+                    </div>
+                  </div>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span className="ds-pill" style={{ background: enCours ? 'var(--ds-yellow)' : 'var(--ds-mint)' }}>
+                      {enCours ? 'En cours' : 'À venir'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => supprimer(p.id)}
+                      className="ds-btn ds-btn--ghost"
+                      style={{ padding: '6px 10px' }}
+                      aria-label="Retirer la période"
+                    >
+                      {enCours ? 'Arrêter / retirer' : 'Retirer'}
+                    </button>
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
       </div>
     </div>
   )

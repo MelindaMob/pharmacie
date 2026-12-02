@@ -28,7 +28,9 @@ export default function ListeConversations({
 
   if (avecMessages.length === 0) {
     return (
-      <p className="text-[var(--color-ink-soft)] text-sm">Aucune conversation pour le moment.</p>
+      <p className={role === 'pharmacie' ? 'ds-mut' : 'text-[var(--color-ink-soft)] text-sm'}>
+        Aucune conversation pour le moment.
+      </p>
     )
   }
 
@@ -44,26 +46,42 @@ export default function ListeConversations({
             ? `/dashboard-pharmacie/messages/${r.id}`
             : `/rdv/gestion/${r.token_gestion}`
 
+        const initiale = (titre ?? '?').replace(/^(Mme|M\.|Dr)\s+/i, '')[0]?.toUpperCase() ?? '?'
+        const dateRdv = r.creneaux?.debut
+          ? new Date(r.creneaux.debut).toLocaleDateString('fr-FR', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : formatDistanceToNow(new Date(dernierMessage.created_at), {
+              addSuffix: true,
+              locale: fr,
+            })
+
         return (
           <a
             key={r.id}
             href={href}
-            className="block ui-panel p-4 hover:border-[var(--color-primary)]/30 transition-colors"
+            className={
+              role === 'pharmacie'
+                ? 'ds-conv'
+                : 'block ui-panel p-4 hover:border-[var(--color-primary)]/30 transition-colors'
+            }
           >
-            <div className="flex justify-between items-start gap-3">
-              <p className="font-medium text-[var(--color-ink)] min-w-0 truncate">
-                {titre ?? 'Conversation'}
-              </p>
-              <span className="text-xs text-[var(--color-ink-soft)] whitespace-nowrap shrink-0">
-                {formatDistanceToNow(new Date(dernierMessage.created_at), {
-                  addSuffix: true,
-                  locale: fr,
-                })}
+            {role === 'pharmacie' ? <span className="ds-av">{initiale}</span> : null}
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <b>{titre ?? 'Conversation'}</b>
+                <span className={role === 'pharmacie' ? 'ds-mut' : 'text-xs text-[var(--color-ink-soft)] whitespace-nowrap shrink-0'} style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                  {role === 'pharmacie' ? dateRdv : formatDistanceToNow(new Date(dernierMessage.created_at), { addSuffix: true, locale: fr })}
+                </span>
               </span>
-            </div>
-            <p className="text-sm text-[var(--color-ink-soft)] truncate mt-1.5">
-              {dernierMessage.contenu}
-            </p>
+              <span className={role === 'pharmacie' ? 'ds-mut' : 'text-sm text-[var(--color-ink-soft)] truncate mt-1.5'} style={role === 'pharmacie' ? { display: 'block', fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } : undefined}>
+                {dernierMessage.contenu}
+              </span>
+            </span>
           </a>
         )
       })}

@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
+import Icon from '@/components/pharma/Icon'
+import { formatCreneauFr } from '@/lib/pharmacie/statutOuverture'
 
 type TypeRdv = { id: string; nom: string; duree_minutes: number }
 type Creneau = { id: string; debut: string }
@@ -99,56 +99,67 @@ export default function AjouterRdvModal({
     onCree()
   }
 
+  const motifsPreselection = preselection
+    ? (preselection.options ?? [{ creneauId: preselection.creneauId, typeNom: preselection.typeNom }])
+    : []
+
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-[var(--color-surface)] rounded-xl p-6 max-w-md w-full max-h-[85vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="font-[family-name:var(--font-display)] text-lg text-[var(--color-ink)]">
-            {preselection ? 'Réserver ce créneau' : 'Ajouter un rendez-vous'}
-          </h2>
-          <button type="button" onClick={onClose} className="text-[var(--color-ink-soft)]">
-            ✕
+    <div className="ds-ov" onClick={onClose}>
+      <form
+        className="ds-sheet"
+        id="addf"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault()
+          void creer()
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h2>{preselection ? 'Réserver ce créneau' : 'Ajouter un rendez-vous'}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="ds-btn ds-btn--ghost"
+            style={{ padding: 8 }}
+            aria-label="Fermer"
+          >
+            <Icon name="close" />
           </button>
         </div>
 
         {preselection ? (
-          <div className="mb-4">
-            <div className="bg-[var(--color-bg)] rounded-lg p-3 mb-3 text-sm font-[family-name:var(--font-mono)]">
-              {preselection.dateHeure}
+          <div className="ds-card" style={{ padding: '10px 14px', marginBottom: 12 }}>
+            <b className="ds-tn">{preselection.dateHeure}</b>
+          </div>
+        ) : null}
+
+        {preselection ? (
+          <div style={{ marginBottom: 12 }}>
+            <label className="ds-label">Motif</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {motifsPreselection.map((o) => (
+                <button
+                  key={o.creneauId}
+                  type="button"
+                  onClick={() => setCreneauSelectionne({ id: o.creneauId, debut: preselection.dateHeure })}
+                  className={`ds-slot${creneauSelectionne?.id === o.creneauId ? ' is-on' : ''}`}
+                >
+                  {o.typeNom}
+                </button>
+              ))}
             </div>
-            {preselection.options && preselection.options.length > 1 ? (
-              <div className="flex flex-wrap gap-2">
-                {preselection.options.map((o) => (
-                  <button
-                    key={o.creneauId}
-                    type="button"
-                    onClick={() =>
-                      setCreneauSelectionne({ id: o.creneauId, debut: preselection.dateHeure })
-                    }
-                    className={`text-xs px-2.5 py-1.5 rounded-md border ${
-                      creneauSelectionne?.id === o.creneauId
-                        ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                        : 'border-[var(--color-line)] hover:border-[var(--color-primary)]'
-                    }`}
-                  >
-                    {o.typeNom}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-[var(--color-ink)]">{preselection.typeNom}</p>
-            )}
           </div>
         ) : (
           <>
-            <div className="mb-4">
-              <label className="block text-xs uppercase tracking-wide text-[var(--color-ink-soft)] mb-1.5">
+            <div style={{ marginBottom: 12 }}>
+              <label className="ds-label" htmlFor="motif-rdv">
                 Motif
               </label>
               <select
+                id="motif-rdv"
                 value={typeSelectionne}
                 onChange={(e) => setTypeSelectionne(e.target.value)}
-                className="w-full border border-[var(--color-line)] rounded-lg px-3 py-2 text-sm"
+                className="ds-input"
               >
                 {typesRdv.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -157,29 +168,22 @@ export default function AjouterRdvModal({
                 ))}
               </select>
             </div>
-
-            <div className="mb-4">
-              <label className="block text-xs uppercase tracking-wide text-[var(--color-ink-soft)] mb-1.5">
-                Créneau
-              </label>
+            <div style={{ marginBottom: 12 }}>
+              <label className="ds-label">Créneau</label>
               {creneauxDispo.length === 0 ? (
-                <p className="text-sm text-[var(--color-ink-soft)]">
+                <p className="ds-mut" style={{ fontSize: 14 }}>
                   Aucun créneau disponible pour ce motif.
                 </p>
               ) : (
-                <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, maxHeight: 160, overflowY: 'auto' }}>
                   {creneauxDispo.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => setCreneauSelectionne(c)}
-                      className={`font-[family-name:var(--font-mono)] text-xs px-2.5 py-1.5 rounded-md border transition-colors ${
-                        creneauSelectionne?.id === c.id
-                          ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                          : 'border-[var(--color-line)] hover:border-[var(--color-primary)]'
-                      }`}
+                      className={`ds-slot${creneauSelectionne?.id === c.id ? ' is-on' : ''}`}
                     >
-                      {format(new Date(c.debut), 'd MMM HH:mm', { locale: fr })}
+                      {formatCreneauFr(c.debut)}
                     </button>
                   ))}
                 </div>
@@ -189,56 +193,76 @@ export default function AjouterRdvModal({
         )}
 
         {creneauSelectionne && (
-          <div className="space-y-3 pt-3 border-t border-dashed border-[var(--color-line)]">
-            <div className="grid grid-cols-2 gap-3">
+          <div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ flex: 1, minWidth: 140, marginBottom: 12 }}>
+                <label className="ds-label" htmlFor="f1">
+                  Prénom
+                </label>
+                <input
+                  id="f1"
+                  className="ds-input"
+                  type="text"
+                  required
+                  placeholder="Camille"
+                  value={prenom}
+                  onChange={(e) => setPrenom(e.target.value)}
+                  autoComplete="given-name"
+                />
+              </div>
+              <div style={{ flex: 1, minWidth: 140, marginBottom: 12 }}>
+                <label className="ds-label" htmlFor="f2">
+                  Nom de famille
+                </label>
+                <input
+                  id="f2"
+                  className="ds-input"
+                  type="text"
+                  required
+                  placeholder="Martin"
+                  value={nom}
+                  onChange={(e) => setNom(e.target.value)}
+                  autoComplete="family-name"
+                />
+              </div>
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label className="ds-label" htmlFor="f3">
+                Téléphone
+              </label>
               <input
-                type="text"
-                placeholder="Prénom"
-                value={prenom}
-                onChange={(e) => setPrenom(e.target.value)}
-                className="w-full border border-[var(--color-line)] rounded-lg px-3 py-2 text-sm"
-                autoComplete="given-name"
+                id="f3"
+                className="ds-input"
+                type="tel"
+                required
+                placeholder="06 12 34 56 78"
+                value={telephone}
+                onChange={(e) => setTelephone(e.target.value)}
               />
+              <span className="ds-mut" style={{ fontSize: 13 }}>
+                Un SMS de confirmation avec le lien de gestion sera envoyé à ce numéro.
+              </span>
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label className="ds-label" htmlFor="f4">
+                E-mail (optionnel)
+              </label>
               <input
-                type="text"
-                placeholder="Nom de famille"
-                value={nom}
-                onChange={(e) => setNom(e.target.value)}
-                className="w-full border border-[var(--color-line)] rounded-lg px-3 py-2 text-sm"
-                autoComplete="family-name"
+                id="f4"
+                className="ds-input"
+                type="email"
+                placeholder="camille@mail.fr"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <input
-              type="tel"
-              placeholder="Téléphone"
-              value={telephone}
-              onChange={(e) => setTelephone(e.target.value)}
-              className="w-full border border-[var(--color-line)] rounded-lg px-3 py-2 text-sm"
-            />
-            <p className="text-xs text-[var(--color-ink-soft)] -mt-1">
-              Un SMS de confirmation avec le lien de gestion sera envoyé à ce numéro.
-            </p>
-            <input
-              type="email"
-              placeholder="Email (optionnel)"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-[var(--color-line)] rounded-lg px-3 py-2 text-sm"
-            />
-
-            {erreur && <p className="text-red-600 text-sm">{erreur}</p>}
-
-            <button
-              type="button"
-              onClick={creer}
-              disabled={loading}
-              className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
-            >
+            {erreur && <p style={{ color: 'var(--ds-red)', fontSize: 14, marginBottom: 8 }}>{erreur}</p>}
+            <button type="submit" disabled={loading} className="ds-btn ds-btn--teal" style={{ width: '100%' }}>
               {loading ? 'Création...' : 'Créer le rendez-vous'}
             </button>
           </div>
         )}
-      </div>
+      </form>
     </div>
   )
 }

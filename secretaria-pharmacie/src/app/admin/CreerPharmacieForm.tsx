@@ -6,8 +6,7 @@ import { normaliserNumeroFrancais } from '@/lib/telephone'
 
 type Groupement = { id: string; nom: string }
 
-const inputClass =
-  'border border-[var(--color-line)] rounded-lg px-3 py-2 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent'
+const inputClass = 'ui-input'
 
 export default function CreerPharmacieForm({ groupements }: { groupements: Groupement[] }) {
   const [nom, setNom] = useState('')
@@ -77,7 +76,7 @@ export default function CreerPharmacieForm({ groupements }: { groupements: Group
   }
 
   return (
-    <div className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-lg p-4 mb-6">
+    <div className="ui-panel p-4 sm:p-5 mb-6">
       <h2 className="font-semibold text-[var(--color-ink)] mb-3">Ajouter une pharmacie</h2>
 
       <div className="grid grid-cols-2 gap-3 mb-3">
@@ -181,7 +180,7 @@ export default function CreerPharmacieForm({ groupements }: { groupements: Group
         type="button"
         onClick={creer}
         disabled={loading}
-        className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-4 py-2 rounded-lg text-sm disabled:opacity-50 transition-colors"
+        className="ui-btn-primary"
       >
         {loading ? 'Envoi...' : 'Créer la pharmacie'}
       </button>

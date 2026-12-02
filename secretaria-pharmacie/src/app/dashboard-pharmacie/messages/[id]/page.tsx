@@ -4,9 +4,9 @@ import { redirect, notFound } from 'next/navigation'
 import Messagerie from '@/components/Messagerie'
 import DashboardNav from '../../DashboardNav'
 import Link from 'next/link'
-import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
+import Icon from '@/components/pharma/Icon'
 import { compterNonLusPharmacie } from '@/lib/messages/nonLus'
+import { formatCreneauFr } from '@/lib/pharmacie/statutOuverture'
 import { unwrapEmbed } from '@/lib/supabase/unwrap'
 import { horairesSontConfigures } from '@/lib/pharmacie/onboarding'
 
@@ -42,20 +42,16 @@ export default async function ConversationPharmaciePage({
 
   return (
     <DashboardNav actif="messages" nbNonLus={nbNonLus}>
-      <div className="max-w-3xl">
-        <Link
-          href="/dashboard-pharmacie/messages"
-          className="text-sm text-[var(--color-ink-soft)] hover:underline"
-        >
-          ← Retour aux tchats
+      <div>
+        <Link href="/dashboard-pharmacie/messages" className="ds-back">
+          <Icon name="chevronLeft" />
+          Tchats
         </Link>
-        <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--color-ink)] mt-2 mb-1">
-          RDV — {reservation.client_nom}
-        </h2>
-        <p className="text-sm text-[var(--color-ink-soft)] mb-6">
-          {format(new Date(creneau.debut), "EEEE d MMMM 'à' HH:mm", { locale: fr })}
+        <h2>Discussion avec {reservation.client_nom}</h2>
+        <p className="ds-mut" style={{ fontSize: 13, marginBottom: 8 }}>
+          Rendez-vous du {formatCreneauFr(creneau.debut)}
         </p>
-        <Messagerie reservationId={reservation.id} role="pharmacie" />
+        <Messagerie reservationId={reservation.id} role="pharmacie" theme="ds" />
       </div>
     </DashboardNav>
   )

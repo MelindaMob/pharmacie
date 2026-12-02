@@ -91,11 +91,12 @@ export default function EquipeForm({
                 {(horairesParPro[p.id] ?? []).length > 0 ? 'horaires perso' : "horaires de la pharmacie"}
               </span>
             </span>
-            <span className="flex items-center gap-3">
+            <span className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => setOuvert(ouvert === p.id ? null : p.id)}
-                className="text-xs underline text-gray-500"
+                className="ds-btn ds-btn--ghost"
+                style={{ padding: '7px 12px' }}
               >
                 {ouvert === p.id ? 'Masquer' : 'Horaires'}
               </button>
@@ -103,11 +104,12 @@ export default function EquipeForm({
                 type="button"
                 disabled={loading}
                 onClick={() => appeler('PATCH', { id: p.id, actif: !p.actif }, p.actif ? 'Mis(e) en pause ✓' : 'Réactivé(e) ✓')}
-                className="text-xs underline text-gray-500"
+                className="ds-btn ds-btn--ghost"
+                style={{ padding: '7px 12px' }}
               >
                 {p.actif ? 'Mettre en pause' : 'Réactiver'}
               </button>
-              <button type="button" disabled={loading} onClick={() => void supprimer(p)} className="text-xs underline text-red-600">
+              <button type="button" disabled={loading} onClick={() => void supprimer(p)} className="ds-btn ds-btn--danger" style={{ padding: '7px 12px' }}>
                 Supprimer
               </button>
             </span>

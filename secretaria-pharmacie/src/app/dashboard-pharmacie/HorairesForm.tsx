@@ -202,7 +202,8 @@ export default function HorairesForm({
                           <button
                             type="button"
                             onClick={() => retirerPlage(key, index)}
-                            className="text-red-600 text-xs underline shrink-0"
+                            className="ds-btn ds-btn--danger"
+                            style={{ padding: '7px 12px' }}
                           >
                             Retirer
                           </button>
@@ -214,7 +215,8 @@ export default function HorairesForm({
                         <button
                           type="button"
                           onClick={() => ajouterPlage(key)}
-                          className="text-xs underline text-[var(--color-ink-soft)] w-fit py-1"
+                          className="ds-btn ds-btn--ghost"
+                          style={{ padding: '7px 12px' }}
                         >
                           + Ajouter une plage (ex : matin / après-midi)
                         </button>
@@ -222,7 +224,8 @@ export default function HorairesForm({
                       <button
                         type="button"
                         onClick={() => copierSurTousLesJours(key)}
-                        className="text-xs underline text-[var(--color-ink-soft)] w-fit py-1"
+                        className="ds-btn ds-btn--ghost"
+                        style={{ padding: '7px 12px' }}
                       >
                         Copier sur tous les jours
                       </button>

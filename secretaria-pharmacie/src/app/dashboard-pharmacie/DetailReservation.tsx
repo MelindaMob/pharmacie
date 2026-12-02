@@ -3,14 +3,19 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
 import Messagerie from '@/components/Messagerie'
+import Icon, { type IconName } from '@/components/pharma/Icon'
+import { formaterTelephoneFr, lienTel } from '@/lib/format/telephone'
+import { formatCreneauFr } from '@/lib/pharmacie/statutOuverture'
 
-function labelCanal(c?: string) {
-  if (c === 'vocal') return '📞 Pris par téléphone (Paul)'
-  if (c === 'manuel') return '✍️ Ajouté manuellement'
-  return '💻 Pris en ligne'
+function canalInfo(c?: string): { label: string; icon: IconName; classe: string } {
+  if (c === 'vocal') {
+    return { label: 'Pris par téléphone (Léa)', icon: 'vocal', classe: 'ds-canal-vocal' }
+  }
+  if (c === 'manuel') {
+    return { label: 'Ajouté manuellement', icon: 'manuel', classe: 'ds-canal-manuel' }
+  }
+  return { label: 'Pris en ligne', icon: 'site', classe: 'ds-canal-web' }
 }
 
 export default function DetailReservation({
@@ -23,6 +28,7 @@ export default function DetailReservation({
   pharmacieId,
   dateHeure,
   canal,
+  variant = 'overlay',
   onClose,
 }: {
   reservationId: string
@@ -34,6 +40,7 @@ export default function DetailReservation({
   pharmacieId: string
   dateHeure: string
   canal?: string
+  variant?: 'overlay' | 'panel'
   onClose: () => void
 }) {
   const [modeDeplacement, setModeDeplacement] = useState(false)
@@ -42,6 +49,7 @@ export default function DetailReservation({
   const [message, setMessage] = useState('')
   const [messagerieOuverte, setMessagerieOuverte] = useState(false)
   const router = useRouter()
+  const canalAffiche = canalInfo(canal)
 
   useEffect(() => {
     if (!modeDeplacement) return
@@ -99,126 +107,163 @@ export default function DetailReservation({
     router.refresh()
   }
 
-  return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-[var(--color-surface)] rounded-xl p-6 max-w-md w-full max-h-[85vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="font-[family-name:var(--font-display)] text-lg text-[var(--color-ink)]">
-            Rendez-vous
-          </h2>
-          <button type="button" onClick={onClose} className="text-[var(--color-ink-soft)]">
-            ✕
-          </button>
-        </div>
-
-        <div className="bg-[var(--color-bg)] rounded-lg p-3 mb-4 space-y-1 text-sm">
-          <p>
-            <span className="text-[var(--color-ink-soft)]">Client :</span>{' '}
-            <strong>{clientNom}</strong>
-          </p>
-          <p>
-            <span className="text-[var(--color-ink-soft)]">Téléphone :</span> {clientTelephone}
-          </p>
-          {clientEmail && (
-            <p>
-              <span className="text-[var(--color-ink-soft)]">Email :</span> {clientEmail}
-            </p>
-          )}
-          <p>
-            <span className="text-[var(--color-ink-soft)]">Motif :</span> {typeRdv}
-          </p>
-          <p>
-            <span className="text-[var(--color-ink-soft)]">Créneau :</span>{' '}
-            <span className="font-[family-name:var(--font-mono)]">{dateHeure}</span>
-          </p>
-          <p className="text-xs text-[var(--color-ink-soft)] pt-1">{labelCanal(canal)}</p>
-        </div>
-
-        {!modeDeplacement ? (
-          <div className="flex gap-2 mb-4">
-            <button
-              type="button"
-              onClick={() => setModeDeplacement(true)}
-              className="flex-1 border border-[var(--color-line)] py-2 rounded-lg text-sm"
-            >
-              Déplacer
-            </button>
-            <button
-              type="button"
-              onClick={annuler}
-              disabled={loading}
-              className="flex-1 border border-red-300 text-red-600 py-2 rounded-lg text-sm disabled:opacity-50"
-            >
-              Annuler le RDV
-            </button>
-          </div>
-        ) : (
-          <div className="mb-4">
-            <p className="text-sm font-medium mb-2">Choisir un nouveau créneau :</p>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {creneauxDispo.length === 0 ? (
-                <p className="text-xs text-[var(--color-ink-soft)]">Aucun créneau disponible.</p>
-              ) : (
-                creneauxDispo.map((c) => (
-                  <button
-                    type="button"
-                    key={c.id}
-                    onClick={() => deplacer(c.id)}
-                    disabled={loading}
-                    className="font-[family-name:var(--font-mono)] text-xs border border-[var(--color-line)] rounded px-2 py-1 hover:border-[var(--color-primary)] disabled:opacity-50"
-                  >
-                    {format(new Date(c.debut), 'd MMM HH:mm', { locale: fr })}
-                  </button>
-                ))
-              )}
-            </div>
-            {message && <p className="text-red-600 text-xs mb-1">{message}</p>}
-            <button
-              type="button"
-              onClick={() => setModeDeplacement(false)}
-              className="text-xs text-[var(--color-ink-soft)] underline"
-            >
-              Retour
-            </button>
-          </div>
-        )}
-
-        {message && !modeDeplacement && (
-          <p className="text-red-600 text-xs mb-3">{message}</p>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setMessagerieOuverte(true)}
-          className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-2.5 rounded-lg text-sm font-medium transition-colors"
-        >
-          Envoyer un message
+  const contenu = (
+    <>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <h3>Rendez-vous</h3>
+        <button type="button" onClick={onClose} className="ds-btn ds-btn--ghost" style={{ padding: 8 }} aria-label="Fermer">
+          <Icon name="close" />
         </button>
       </div>
 
-      {messagerieOuverte && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[60] p-4">
-          <div className="bg-[var(--color-surface)] rounded-xl p-5 max-w-md w-full max-h-[85vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="font-[family-name:var(--font-display)] text-lg text-[var(--color-ink)]">
-                Tchats
-              </h2>
-              <button
-                type="button"
-                onClick={() => setMessagerieOuverte(false)}
-                className="text-[var(--color-ink-soft)] text-lg leading-none px-1"
-                aria-label="Fermer"
-              >
-                ✕
-              </button>
-            </div>
-            <p className="text-xs text-[var(--color-ink-soft)] mb-3">
-              Discussion avec {clientNom}
-            </p>
-            <Messagerie reservationId={reservationId} role="pharmacie" embedded />
+      <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 14px', margin: '16px 0' }}>
+        <dt className="ds-mut" style={{ fontWeight: 700, fontSize: 13 }}>
+          Client
+        </dt>
+        <dd style={{ margin: 0 }}>
+          <b>{clientNom}</b>
+        </dd>
+        <dt className="ds-mut" style={{ fontWeight: 700, fontSize: 13 }}>
+          Téléphone
+        </dt>
+        <dd style={{ margin: 0 }}>
+          <span className="ds-tel" style={{ fontSize: 18 }}>
+            {formaterTelephoneFr(clientTelephone) || clientTelephone}
+          </span>
+        </dd>
+        {clientEmail ? (
+          <>
+            <dt className="ds-mut" style={{ fontWeight: 700, fontSize: 13 }}>
+              E-mail
+            </dt>
+            <dd style={{ margin: 0 }}>{clientEmail}</dd>
+          </>
+        ) : null}
+        <dt className="ds-mut" style={{ fontWeight: 700, fontSize: 13 }}>
+          Motif
+        </dt>
+        <dd style={{ margin: 0 }}>{typeRdv}</dd>
+        <dt className="ds-mut" style={{ fontWeight: 700, fontSize: 13 }}>
+          Créneau
+        </dt>
+        <dd className="ds-tn" style={{ margin: 0 }}>
+          {dateHeure}
+        </dd>
+        <dt className="ds-mut" style={{ fontWeight: 700, fontSize: 13 }}>
+          Canal
+        </dt>
+        <dd style={{ margin: 0 }}>
+          <span className={`ds-pill ${canalAffiche.classe}`}>
+            <Icon name={canalAffiche.icon} size={16} />
+            {canalAffiche.label}
+          </span>
+        </dd>
+      </dl>
+
+      {!modeDeplacement ? (
+        <div className="ds-acts" style={{ marginBottom: 12 }}>
+          <a className="ds-btn ds-btn--teal" href={lienTel(clientTelephone)}>
+            <Icon name="phone" />
+            Appeler
+          </a>
+          <button type="button" onClick={() => setModeDeplacement(true)} className="ds-btn ds-btn--ghost">
+            Déplacer
+          </button>
+          <button type="button" onClick={annuler} disabled={loading} className="ds-btn ds-btn--danger">
+            Annuler le RDV
+          </button>
+        </div>
+      ) : (
+        <div style={{ marginBottom: 12 }}>
+          <div className="ds-sec" style={{ marginBottom: 8 }}>
+            Choisir un nouveau créneau
           </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+            {creneauxDispo.length === 0 ? (
+              <p className="ds-mut" style={{ fontSize: 13 }}>
+                Aucun créneau disponible.
+              </p>
+            ) : (
+              creneauxDispo.map((c) => (
+                <button
+                  type="button"
+                  key={c.id}
+                  onClick={() => deplacer(c.id)}
+                  disabled={loading}
+                  className="ds-slot"
+                >
+                  {formatCreneauFr(c.debut)}
+                </button>
+              ))
+            )}
+          </div>
+          {message && <p style={{ color: 'var(--ds-red)', fontSize: 13, marginBottom: 8 }}>{message}</p>}
+          <button type="button" onClick={() => setModeDeplacement(false)} className="ds-back">
+            Retour
+          </button>
         </div>
       )}
+
+      {message && !modeDeplacement && (
+        <p style={{ color: 'var(--ds-red)', fontSize: 13, marginBottom: 12 }}>{message}</p>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setMessagerieOuverte(true)}
+        className="ds-btn"
+        style={{ width: '100%' }}
+      >
+        <Icon name="message" />
+        Envoyer un message
+      </button>
+    </>
+  )
+
+  const messagerie = messagerieOuverte ? (
+    <div className="ds-ov" onClick={() => setMessagerieOuverte(false)}>
+      <div className="ds-sheet" onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+          <h2>Tchats</h2>
+          <button
+            type="button"
+            onClick={() => setMessagerieOuverte(false)}
+            className="ds-btn ds-btn--ghost"
+            style={{ padding: 8 }}
+            aria-label="Fermer"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+        <p className="ds-mut" style={{ fontSize: 13, marginBottom: 8 }}>
+          Discussion avec {clientNom}
+        </p>
+        <Messagerie reservationId={reservationId} role="pharmacie" embedded theme="ds" />
+      </div>
     </div>
+  ) : null
+
+  if (variant === 'panel') {
+    return (
+      <>
+        <div className="ds-card" style={{ padding: 20 }}>
+          {contenu}
+        </div>
+        {messagerie}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <div className="ds-ov" onClick={onClose}>
+        <div className="ds-sheet" style={{ padding: 0, background: 'transparent' }} onClick={(e) => e.stopPropagation()}>
+          <div className="ds-card" style={{ padding: 20 }}>
+            {contenu}
+          </div>
+        </div>
+      </div>
+      {messagerie}
+    </>
   )
 }

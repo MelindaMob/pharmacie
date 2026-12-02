@@ -37,14 +37,15 @@ export default function RetentionGarde({ valeur }: { valeur: number }) {
   }
 
   return (
-    <div className="mb-6">
-      <label className="flex flex-wrap items-center gap-2 text-sm">
-        Effacer automatiquement les appels après
+    <div className="ds-card" style={{ padding: '12px 16px', marginBottom: 14 }}>
+      <label className="ds-ck" style={{ flexWrap: 'wrap' }}>
+        <span>Effacer automatiquement les appels après</span>
         <select
           value={heures}
           disabled={enCours}
           onChange={(e) => void changer(Number(e.target.value))}
-          className="ui-input !w-auto !py-1.5 !px-2 text-sm"
+          className="ds-input"
+          style={{ width: 'auto' }}
         >
           {OPTIONS.map((o) => (
             <option key={o.heures} value={o.heures}>

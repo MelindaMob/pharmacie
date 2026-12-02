@@ -265,7 +265,8 @@ export default function TypeRdvFenetresForm({
                           <button
                             type="button"
                             onClick={() => retirerPlage(key, index)}
-                            className="text-red-600 text-[11px] underline shrink-0"
+                            className="ds-btn ds-btn--danger"
+                            style={{ padding: '7px 12px' }}
                           >
                             Retirer
                           </button>
@@ -275,14 +276,16 @@ export default function TypeRdvFenetresForm({
                         <button
                           type="button"
                           onClick={() => ajouterPlage(key)}
-                          className="text-[11px] underline text-gray-500 w-fit py-1"
+                          className="ds-btn ds-btn--ghost"
+                          style={{ padding: '7px 12px' }}
                         >
                           + Ajouter une plage
                         </button>
                         <button
                           type="button"
                           onClick={() => copierSurTousLesJours(key)}
-                          className="text-[11px] underline text-gray-500 w-fit py-1"
+                          className="ds-btn ds-btn--ghost"
+                          style={{ padding: '7px 12px' }}
                         >
                           Copier sur tous les jours
                         </button>
@@ -299,7 +302,7 @@ export default function TypeRdvFenetresForm({
           type="button"
           onClick={() => void enregistrer()}
           disabled={saving || !dirty}
-          className="mt-3 text-xs bg-black text-white px-3 py-1.5 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+          className="ds-btn ds-btn--teal mt-3"
         >
           {saving ? 'Enregistrement...' : 'Enregistrer les créneaux spécifiques'}
         </button>
@@ -320,7 +323,8 @@ export default function TypeRdvFenetresForm({
                 <button
                   type="button"
                   onClick={() => retirerException(e.id)}
-                  className="text-red-600 underline"
+                  className="ds-btn ds-btn--danger"
+                  style={{ padding: '6px 12px' }}
                 >
                   Retirer
                 </button>

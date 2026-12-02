@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Logo from '@/components/Logo'
+import AuthFrame from '@/components/AuthFrame'
 
 /**
  * Pourquoi une session admin pouvait "gagner" malgré le lien email :
@@ -140,27 +141,25 @@ export default function DefinirMotDePassePage() {
 
   if (!pret && !erreur) {
     return (
-      <div className="flex-1 flex items-center justify-center px-4 py-10">
-        <p className="text-sm text-[var(--color-ink-soft)] animate-fade-up">Chargement…</p>
-      </div>
+      <AuthFrame>
+        <p className="text-sm text-center text-[var(--color-ink-soft)]">Chargement…</p>
+      </AuthFrame>
     )
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
-      <div className="ticket-perforation ui-panel w-full max-w-sm p-6 sm:p-8 pb-10 rounded-t-2xl animate-fade-up">
+    <AuthFrame>
+      <div className="ui-panel p-6 sm:p-8">
         <div className="flex justify-center mb-6">
           <Logo className="h-9 sm:h-10 w-auto" href="/" />
         </div>
-        <h1 className="font-[family-name:var(--font-display)] text-2xl text-center text-[var(--color-ink)] mb-2">
-          Bienvenue
-        </h1>
+        <h1 className="text-[28px] text-center text-[var(--color-ink)] mb-2">Bienvenue</h1>
         <p className="text-sm text-[var(--color-ink-soft)] text-center mb-6 leading-relaxed">
           Choisissez votre mot de passe pour accéder à votre espace pharmacie.
         </p>
 
         {erreur && !pret ? (
-          <p className="text-red-600 text-sm text-center leading-relaxed">{erreur}</p>
+          <p className="text-[var(--color-red)] text-sm text-center leading-relaxed font-bold">{erreur}</p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -197,7 +196,7 @@ export default function DefinirMotDePassePage() {
               />
             </div>
 
-            {erreur && <p className="text-red-600 text-sm">{erreur}</p>}
+            {erreur && <p className="text-[var(--color-red)] text-sm font-bold">{erreur}</p>}
 
             <button type="submit" disabled={loading} className="ui-btn-primary w-full">
               {loading ? 'Enregistrement...' : 'Accéder à mon espace'}
@@ -205,6 +204,6 @@ export default function DefinirMotDePassePage() {
           </form>
         )}
       </div>
-    </div>
+    </AuthFrame>
   )
 }

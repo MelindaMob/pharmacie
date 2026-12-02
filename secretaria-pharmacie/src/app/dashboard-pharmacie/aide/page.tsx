@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react'
 import { getUserRole } from '@/lib/auth/getRole'
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import DashboardNav from '../DashboardNav'
+import Icon from '@/components/pharma/Icon'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,12 +14,12 @@ function Section({
 }: {
   id: string
   titre: string
-  children: React.ReactNode
+  children: ReactNode
 }) {
   return (
-    <section id={id} className="scroll-mt-20 mb-6 pb-6 border-b border-[var(--color-line)] last:border-0">
-      <h2 className="font-medium text-[var(--color-ink)] mb-2">{titre}</h2>
-      <div className="text-sm text-[var(--color-ink-soft)] space-y-2">{children}</div>
+    <section id={id} className="scroll-mt-20 mb-6 pb-6" style={{ borderBottom: '1px solid var(--ds-line)' }}>
+      <h2 style={{ marginBottom: 8 }}>{titre}</h2>
+      <div className="ds-mut" style={{ display: 'grid', gap: 8 }}>{children}</div>
     </section>
   )
 }
@@ -27,9 +30,13 @@ export default async function AidePage() {
 
   return (
     <DashboardNav actif="aide">
-      <div className="max-w-2xl">
-        <h1 className="text-lg font-semibold text-[var(--color-ink)] mb-1">Aide</h1>
-        <p className="text-sm text-[var(--color-ink-soft)] mb-6">
+      <Link href="/dashboard-pharmacie/parametres" className="ds-back">
+        <Icon name="chevronLeft" />
+        Paramètres
+      </Link>
+      <div>
+        <h1>Aide</h1>
+        <p className="ds-mut" style={{ margin: '4px 0 24px' }}>
           Ce que fait chaque section du tableau de bord.
         </p>
 
@@ -43,8 +50,8 @@ export default async function AidePage() {
           <p>
             À l&apos;enregistrement, les créneaux des 4 prochaines semaines sont régénérés
             automatiquement (les rendez-vous déjà pris sont conservés). Tant que ces horaires
-            ne sont pas enregistrés, le reste du tableau de bord (Calendrier, Tchats,
-            Manquants, Infos supplémentaires) reste grisé.
+            ne sont pas enregistrés, le reste du tableau de bord (Calendrier, Messages,
+            Infos supplémentaires) reste grisé.
           </p>
         </Section>
 
@@ -58,13 +65,10 @@ export default async function AidePage() {
 
         <Section id="garde" titre="Mode garde">
           <p>
-            Programmez les périodes où votre pharmacie est de garde. Pendant ces plages, Paul
-            distingue les vraies urgences (transférées vers le numéro de la pharmacie de garde)
-            des autres appels. En dehors de ces périodes, Paul fonctionne normalement.
-          </p>
-          <p>
-            Le numéro de transfert est renseigné par Secretar.IA. Sans ce numéro, le mode garde
-            reste indisponible.
+            Le mode garde a son propre onglet. Programmez-y les périodes où votre pharmacie est
+            de garde, et renseignez le numéro de transfert des urgences. Pendant ces plages,
+            Paul distingue les vraies urgences (transférées vers ce numéro) des autres appels.
+            En dehors de ces périodes, Paul fonctionne normalement.
           </p>
         </Section>
 
@@ -93,16 +97,10 @@ export default async function AidePage() {
 
         <Section id="manquants" titre="Produits manquants">
           <p>
-            Une fiche par patient qui attend un produit précis. Si un autre patient attend le
-            même produit, créez une deuxième fiche : chacune a son propre statut. Pour une
-            information générale valable pour tout le monde (rupture ou réassort), utilisez plutôt
-            Infos supplémentaires.
-          </p>
-          <p>
-            Trois statuts, sur la même ligne : <strong>Manquant</strong> (en attente),{' '}
-            <strong>Disponible</strong> (envoie un SMS au patient) et <strong>Délivré</strong>{' '}
-            (le produit a été remis). Une fiche marquée Délivré est retirée automatiquement du
-            tableau de bord au bout de 7 jours.
+            Une fiche par patient, avec un ou plusieurs produits. Chaque produit se gère ensuite
+            à part (manquant, disponible, délivré, ou suppression). Si un seul produit arrive,
+            le patient reçoit un SMS pour celui-là. Si plusieurs arrivent en même temps, un seul
+            SMS groupé liste ces produits.
           </p>
         </Section>
 

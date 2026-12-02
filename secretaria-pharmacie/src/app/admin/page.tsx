@@ -6,10 +6,10 @@ import AdminNav from './AdminNav'
 
 export const dynamic = 'force-dynamic'
 
-const LABELS_CANAL: Record<string, string> = {
-  web: '💻 En ligne',
-  vocal: '📞 Vocal (Paul)',
-  manuel: '✍️ Manuel',
+const LABELS_CANAL: Record<string, { label: string; couleur: string }> = {
+  web: { label: 'En ligne', couleur: 'var(--color-sky)' },
+  vocal: { label: 'Vocal (Paul)', couleur: 'var(--color-lilac)' },
+  manuel: { label: 'Manuel', couleur: 'var(--color-yellow)' },
 }
 
 export default async function AdminPage() {
@@ -51,16 +51,19 @@ export default async function AdminPage() {
       label: 'Pharmacies',
       value: nbPharmacies ?? 0,
       href: '/admin/pharmacies',
+      couleur: 'var(--color-sky)',
     },
     {
       label: 'Groupements',
       value: nbGroupements ?? 0,
       href: '/admin/groupements',
+      couleur: 'var(--color-lilac)',
     },
     {
       label: 'RDV confirmés',
       value: nbReservations ?? 0,
       href: '/admin/pharmacies',
+      couleur: 'var(--color-mint)',
     },
     {
       label: 'Demandes',
@@ -70,44 +73,44 @@ export default async function AdminPage() {
           ? `${nbDemandesNouvelles} nouvelle${nbDemandesNouvelles > 1 ? 's' : ''}`
           : undefined,
       href: '/admin/demandes',
+      couleur: 'var(--color-yellow)',
     },
   ]
 
   const cartesCanal = (['web', 'vocal', 'manuel'] as const).map((canal) => ({
-    label: LABELS_CANAL[canal],
+    ...LABELS_CANAL[canal],
     value: compteursCanal[canal] ?? 0,
   }))
 
   return (
     <AdminNav actif="accueil" nbDemandesNouvelles={nbDemandesNouvelles ?? 0}>
-      <h1 className="font-[family-name:var(--font-display)] text-2xl text-[var(--color-ink)] mb-6">
-        Back-office
-      </h1>
+      <h1 className="text-[32px] text-[var(--color-ink)] mb-6">Back-office</h1>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         {cartes.map((c) => (
           <Link
             key={c.label}
             href={c.href}
-            className="ui-panel p-4 hover:border-[var(--color-primary)]/40 transition-colors"
+            className="rounded-[22px] p-4 min-h-[110px] flex flex-col justify-between"
+            style={{ background: c.couleur }}
           >
-            <p className="text-sm text-[var(--color-ink-soft)]">{c.label}</p>
-            <p className="text-2xl font-semibold text-[var(--color-ink)] mt-1">{c.value}</p>
+            <p className="text-sm font-bold text-[var(--color-ink)]/70">{c.label}</p>
+            <p className="text-3xl font-extrabold text-[var(--color-ink)] mt-1">{c.value}</p>
             {c.hint ? (
-              <p className="text-xs text-[var(--color-accent)] mt-1 font-medium">{c.hint}</p>
+              <p className="text-xs font-bold text-[var(--color-ink)] mt-1">{c.hint}</p>
             ) : null}
           </Link>
         ))}
       </div>
 
-      <h2 className="text-sm font-medium text-[var(--color-ink-soft)] mb-3">
+      <h2 className="text-sm font-bold text-[var(--color-ink-soft)] mb-3">
         RDV confirmés par canal
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         {cartesCanal.map((c) => (
-          <div key={c.label} className="ui-panel p-4">
-            <p className="text-sm text-[var(--color-ink-soft)]">{c.label}</p>
-            <p className="text-2xl font-semibold text-[var(--color-ink)] mt-1">{c.value}</p>
+          <div key={c.label} className="rounded-[22px] p-4" style={{ background: c.couleur }}>
+            <p className="text-sm font-bold text-[var(--color-ink)]/70">{c.label}</p>
+            <p className="text-3xl font-extrabold text-[var(--color-ink)] mt-1">{c.value}</p>
           </div>
         ))}
       </div>

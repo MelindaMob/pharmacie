@@ -3,13 +3,19 @@ import { getUserRole } from '@/lib/auth/getRole'
 import { redirect } from 'next/navigation'
 import ListeConversations from '@/components/ListeConversations'
 import DashboardNav from '../DashboardNav'
+import AppelsList, { type MessageAppel } from '../appels/AppelsList'
+import MessagesOnglets from './MessagesOnglets'
 import { compterNonLusPharmacie } from '@/lib/messages/nonLus'
 import { unwrapEmbed } from '@/lib/supabase/unwrap'
 import { horairesSontConfigures } from '@/lib/pharmacie/onboarding'
 
 export const dynamic = 'force-dynamic'
 
-export default async function MessagesPharmaciePage() {
+export default async function MessagesPharmaciePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ onglet?: string }>
+}) {
   const role = await getUserRole()
   if (!role || role.role !== 'pharmacie') redirect('/connexion')
 
@@ -17,18 +23,32 @@ export default async function MessagesPharmaciePage() {
     redirect('/dashboard-pharmacie/parametres')
   }
 
+  const { onglet: ongletBrut } = await searchParams
+  const onglet = ongletBrut === 'recus' ? 'recus' : 'tchats'
+
   const supabaseAdmin = createAdminClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
 
-  const { data: reservationsBrutes } = await supabaseAdmin
-    .from('reservations')
-    .select(
-      'id, client_nom, token_gestion, creneaux!inner(debut, pharmacie_id), messages(contenu, created_at, expediteur)'
-    )
-    .eq('creneaux.pharmacie_id', role.id)
-    .order('created_at', { ascending: false })
+  await supabaseAdmin.rpc('purger_messages_appels')
+
+  const [{ data: reservationsBrutes }, nbNonLus, { data: appels }] = await Promise.all([
+    supabaseAdmin
+      .from('reservations')
+      .select(
+        'id, client_nom, token_gestion, creneaux!inner(debut, pharmacie_id), messages(contenu, created_at, expediteur)'
+      )
+      .eq('creneaux.pharmacie_id', role.id)
+      .order('created_at', { ascending: false }),
+    compterNonLusPharmacie(role.id),
+    supabaseAdmin
+      .from('messages_appels')
+      .select('id, created_at, categorie, demandeur_nom, organisme, telephone, resume, traite')
+      .eq('pharmacie_id', role.id)
+      .order('created_at', { ascending: false })
+      .limit(300),
+  ])
 
   const reservations = (reservationsBrutes ?? []).map((r) => ({
     id: r.id,
@@ -38,16 +58,26 @@ export default async function MessagesPharmaciePage() {
     messages: r.messages ?? [],
   }))
 
-  const nbNonLus = await compterNonLusPharmacie(role.id)
-
   return (
     <DashboardNav actif="messages" nbNonLus={nbNonLus}>
-      <div className="max-w-3xl">
-        <h1 className="font-[family-name:var(--font-display)] text-xl text-[var(--color-ink)] mb-6">
-          Tchats
-        </h1>
-        <ListeConversations reservations={reservations} role="pharmacie" />
-      </div>
+      <MessagesOnglets
+        onglet={onglet}
+        nbNonLus={nbNonLus}
+        tchats={
+          <div className="ds-conv-list">
+            <ListeConversations reservations={reservations} role="pharmacie" />
+          </div>
+        }
+        recus={
+          <>
+            <p className="ds-mut" style={{ margin: '0 0 14px', maxWidth: '60ch' }}>
+              Messages laissés à l&apos;assistant vocal (démarchage, professionnels de santé, autres
+              demandes). Vous décidez de rappeler ou non. Effacés automatiquement après 30 jours.
+            </p>
+            <AppelsList messages={(appels ?? []) as MessageAppel[]} />
+          </>
+        }
+      />
     </DashboardNav>
   )
 }

@@ -6,6 +6,9 @@ import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import { createClient } from '@/lib/supabase/client'
 import MessagerieInvite from '@/components/MessagerieInvite'
+import Logo from '@/components/Logo'
+import Icon from '@/components/pharma/Icon'
+import { formaterTelephoneFr, lienTel } from '@/lib/format/telephone'
 
 type Reservation = {
   id: string
@@ -124,7 +127,10 @@ export default function GestionRdvClient({
   if (statut === 'annule') {
     return (
       <div className="max-w-md mx-auto px-4 py-8 sm:p-6 text-center">
-        <p className="text-lg font-semibold text-[var(--color-ink)]">Rendez-vous annulé</p>
+        <div className="flex justify-center mb-4">
+          <Logo className="h-9 sm:h-10 w-auto" href="/" />
+        </div>
+        <p className="text-lg font-extrabold text-[var(--color-ink)]">Rendez-vous annulé</p>
         <p className="text-[var(--color-ink-soft)] mt-2">Ce créneau a été libéré.</p>
       </div>
     )
@@ -132,21 +138,31 @@ export default function GestionRdvClient({
 
   return (
     <div className="max-w-md mx-auto px-4 py-6 sm:p-6">
+      <div className="flex justify-center mb-5">
+        <Logo className="h-8 w-auto" href="/" />
+      </div>
       <a
         href={estConnecte ? '/dashboard-client' : '/'}
-        className="text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] mb-4 inline-block"
+        className="text-sm font-bold text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] mb-4 inline-flex items-center gap-1"
       >
-        {estConnecte ? '← Mes rendez-vous' : '← Secretar.IA Pharmacie'}
+        <Icon name="chevronLeft" size={16} />
+        {estConnecte ? 'Mes rendez-vous' : 'Accueil'}
       </a>
-      <h1 className="font-[family-name:var(--font-display)] text-xl text-[var(--color-ink)] mb-4">
-        Votre rendez-vous
-      </h1>
+      <h1 className="text-xl text-[var(--color-ink)] mb-4">Votre rendez-vous</h1>
 
-      <div className="ui-panel p-4 mb-4">
-        <p className="font-semibold text-[var(--color-ink)]">{pharmacie?.nom}</p>
+      <div className="ui-panel p-5 mb-4">
+        <p className="font-extrabold text-[var(--color-ink)] text-lg">{pharmacie?.nom}</p>
         <p className="text-sm text-[var(--color-ink-soft)] break-words">{pharmacie?.adresse}</p>
-        <p className="text-sm text-[var(--color-ink-soft)] mb-3">{pharmacie?.telephone}</p>
-        <p className="text-sm font-[family-name:var(--font-mono)] text-[var(--color-ink)]">
+        {pharmacie?.telephone ? (
+          <a
+            href={lienTel(pharmacie.telephone)}
+            className="inline-flex items-center gap-2 text-sm font-bold tabular-nums mt-2"
+          >
+            <Icon name="phone" size={16} />
+            {formaterTelephoneFr(pharmacie.telephone)}
+          </a>
+        ) : null}
+        <p className="text-sm font-bold tabular-nums text-[var(--color-ink)] mt-3">
           {debut
             ? format(new Date(debut), "EEEE d MMMM 'à' HH:mm", { locale: fr })
             : '—'}
@@ -190,7 +206,7 @@ export default function GestionRdvClient({
                   key={c.id}
                   onClick={() => deplacer(c.id)}
                   disabled={loading}
-                  className="font-[family-name:var(--font-mono)] text-xs border border-[var(--color-line)] rounded-lg px-2.5 py-1.5 hover:border-[var(--color-primary)] disabled:opacity-50"
+                  className="ui-chip tabular-nums text-xs disabled:opacity-50"
                 >
                   {format(new Date(c.debut), 'd MMM HH:mm', { locale: fr })}
                 </button>
@@ -203,7 +219,7 @@ export default function GestionRdvClient({
               setModeDeplacement(false)
               setErreur('')
             }}
-            className="text-xs text-[var(--color-ink-soft)] underline mt-1"
+            className="ui-btn-ghost !py-2 !min-h-9 text-xs mt-1"
           >
             Retour
           </button>
@@ -217,7 +233,7 @@ export default function GestionRdvClient({
           type="button"
           onClick={annuler}
           disabled={loading}
-          className="w-full border border-red-600 text-red-600 py-2.5 rounded-xl text-sm disabled:opacity-50"
+          className="ui-btn-danger w-full"
         >
           {loading ? 'Annulation...' : 'Annuler le rendez-vous'}
         </button>
@@ -233,10 +249,10 @@ export default function GestionRdvClient({
               <button
                 type="button"
                 onClick={() => setMessagerieOuverte(false)}
-                className="text-[var(--color-ink-soft)] text-lg leading-none px-1"
+                className="text-[var(--color-ink-soft)] leading-none p-1"
                 aria-label="Fermer"
               >
-                ✕
+                <Icon name="close" size={20} />
               </button>
             </div>
             <p className="text-xs text-[var(--color-ink-soft)] mb-3">

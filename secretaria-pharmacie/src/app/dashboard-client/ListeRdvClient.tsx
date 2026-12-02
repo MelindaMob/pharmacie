@@ -30,10 +30,10 @@ const LABELS_STATUT: Record<string, string> = {
 }
 
 const STYLES_STATUT: Record<string, string> = {
-  confirme: 'text-[var(--color-accent)]',
-  annule: 'text-red-700',
-  termine: 'text-[var(--color-ink-soft)]',
-  no_show: 'text-[var(--color-warning-text)]',
+  confirme: 'bg-[var(--color-mint)]',
+  annule: 'bg-[var(--color-coral)]',
+  termine: 'bg-[var(--color-lilac)]',
+  no_show: 'bg-[var(--color-yellow)]',
 }
 
 export default function ListeRdvClient({ reservations }: { reservations: Reservation[] }) {
@@ -103,7 +103,7 @@ export default function ListeRdvClient({ reservations }: { reservations: Reserva
                   {pharmacie?.id && (
                     <a
                       href={`/pharmacie/${pharmacie.id}`}
-                      className="text-xs text-[var(--color-primary)] hover:underline whitespace-nowrap shrink-0"
+                      className="ui-btn-ghost !py-1.5 !px-3 !min-h-9 text-xs whitespace-nowrap shrink-0"
                     >
                       Nouveau RDV
                     </a>
@@ -159,7 +159,7 @@ export default function ListeRdvClient({ reservations }: { reservations: Reserva
                       </p>
                     </div>
                     {r.statut !== 'confirme' && (
-                      <span className={`text-xs shrink-0 ${STYLES_STATUT[r.statut] ?? ''}`}>
+                      <span className={`ui-pill shrink-0 ${STYLES_STATUT[r.statut] ?? ''}`}>
                         {LABELS_STATUT[r.statut] ?? r.statut}
                       </span>
                     )}

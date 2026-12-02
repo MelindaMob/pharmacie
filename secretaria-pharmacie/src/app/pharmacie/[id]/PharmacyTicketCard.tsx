@@ -1,4 +1,6 @@
 import Logo from '@/components/Logo'
+import Icon from '@/components/pharma/Icon'
+import { formaterTelephoneFr, lienTel } from '@/lib/format/telephone'
 
 const JOURS_ORDRE = [
   ['lundi', 'Lun'],
@@ -43,45 +45,51 @@ export default function PharmacyTicketCard({
   telephone: string
   horaires: Record<string, unknown> | null
 }) {
+  const telAffiche = formaterTelephoneFr(telephone) || telephone
+
   return (
-    <div className="ticket-perforation bg-[var(--color-surface)] rounded-t-xl border border-[var(--color-line)] p-6 pb-8">
+    <div className="ui-panel p-5 sm:p-6">
       <div className="mb-4">
         <Logo className="h-7 w-auto" href={null} />
       </div>
+      <h1 className="text-[26px] leading-tight mb-2">{nom}</h1>
+      <div>
+        {adresse ? (
+          <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed mb-3">{adresse}</p>
+        ) : null}
 
-      <h1 className="font-[family-name:var(--font-display)] text-2xl text-[var(--color-ink)] mb-2">
-        {nom}
-      </h1>
+        {telephone ? (
+          <a
+            href={lienTel(telephone)}
+            className="inline-flex items-center gap-2 font-bold tabular-nums text-[var(--color-ink)] mb-4"
+          >
+            <Icon name="phone" size={18} />
+            {telAffiche}
+          </a>
+        ) : null}
 
-      <p className="font-[family-name:var(--font-mono)] text-sm text-[var(--color-ink-soft)] leading-relaxed">
-        {adresse}
-        <br />
-        {telephone}
-      </p>
-
-      {horaires && Object.keys(horaires).length > 0 && (
-        <div className="mt-5 pt-4 border-t border-dashed border-[var(--color-line)]">
-          <p className="text-xs uppercase tracking-wide text-[var(--color-ink-soft)] mb-2">
-            Horaires
-          </p>
-          <div className="space-y-1 font-[family-name:var(--font-mono)] text-sm">
-            {JOURS_ORDRE.map(([key, label]) => {
-              const plages = versPlages(horaires[key])
-              const ouvert = plages.length > 0
-              return (
-                <div key={key} className="flex justify-between gap-3">
-                  <span className="text-[var(--color-ink-soft)]">{label}</span>
-                  <span
-                    className={`text-right ${ouvert ? 'text-[var(--color-ink)]' : 'text-[var(--color-line)]'}`}
-                  >
-                    {ouvert ? plages.map(libellePlage).join(' · ') : 'Fermé'}
-                  </span>
-                </div>
-              )
-            })}
+        {horaires && Object.keys(horaires).length > 0 && (
+          <div className="pt-4 border-t border-[var(--color-line)]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink-soft)] mb-2">
+              Horaires
+            </p>
+            <div className="space-y-1 text-sm tabular-nums">
+              {JOURS_ORDRE.map(([key, label]) => {
+                const plages = versPlages(horaires[key])
+                const ouvert = plages.length > 0
+                return (
+                  <div key={key} className="flex justify-between gap-3">
+                    <span className="text-[var(--color-ink-soft)] font-bold">{label}</span>
+                    <span className={`text-right ${ouvert ? 'text-[var(--color-ink)]' : 'text-[var(--color-ink-soft)]'}`}>
+                      {ouvert ? plages.map(libellePlage).join(' · ') : 'Fermé'}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

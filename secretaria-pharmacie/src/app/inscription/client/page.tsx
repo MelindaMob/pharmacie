@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Logo from '@/components/Logo'
+import AuthFrame from '@/components/AuthFrame'
+import Icon from '@/components/pharma/Icon'
 
 export default function InscriptionClientPage() {
   const [email, setEmail] = useState('')
@@ -53,19 +55,20 @@ export default function InscriptionClientPage() {
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
-      <div className="ticket-perforation ui-panel w-full max-w-sm p-6 sm:p-8 pb-10 rounded-t-2xl animate-fade-up">
+    <AuthFrame>
+      <div className="ui-panel p-6 sm:p-8">
         <Link
           href="/inscription"
-          className="text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] mb-4 inline-block"
+          className="text-sm font-bold text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] mb-4 inline-flex items-center gap-1"
         >
-          ← Retour
+          <Icon name="chevronLeft" size={16} />
+          Retour
         </Link>
 
         <div className="flex justify-center mb-6">
           <Logo className="h-9 sm:h-10 w-auto" href="/" />
         </div>
-        <h1 className="font-[family-name:var(--font-display)] text-2xl text-center text-[var(--color-ink)] mb-6">
+        <h1 className="text-[28px] text-center text-[var(--color-ink)] mb-6">
           Créer un compte client
         </h1>
 
@@ -107,7 +110,7 @@ export default function InscriptionClientPage() {
             compte.
           </p>
 
-          {error && <p className="text-red-600 text-sm">{error}</p>}
+          {error && <p className="text-[var(--color-red)] text-sm font-bold">{error}</p>}
 
           <button type="submit" disabled={loading} className="ui-btn-primary w-full">
             {loading ? 'Création...' : 'Créer mon compte'}
@@ -116,11 +119,11 @@ export default function InscriptionClientPage() {
 
         <p className="text-sm text-center mt-5 text-[var(--color-ink-soft)]">
           Déjà un compte ?{' '}
-          <Link href="/connexion" className="text-[var(--color-primary)] font-medium hover:underline">
+          <Link href="/connexion" className="text-[var(--color-primary)] font-bold hover:underline">
             Se connecter
           </Link>
         </p>
       </div>
-    </div>
+    </AuthFrame>
   )
 }

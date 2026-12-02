@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import PharmacyCross from '@/components/PharmacyCross'
+import Icon from '@/components/pharma/Icon'
 
 export default function DemandePharmacieForm({
   titre = 'Vous êtes une pharmacie ?',
@@ -51,11 +51,11 @@ export default function DemandePharmacieForm({
 
   if (envoye) {
     return (
-      <div
-        className={`ticket-perforation ui-panel rounded-t-2xl p-6 sm:p-8 pb-10 text-center bg-[var(--color-accent-soft)] border-[var(--color-accent)]/25 ${className}`}
-      >
-        <PharmacyCross className="w-6 h-6 text-[var(--color-accent)] mx-auto mb-2" />
-        <p className="text-[var(--color-ink)] font-medium">Merci pour votre demande !</p>
+      <div className={`ui-panel p-6 sm:p-8 text-center bg-[var(--color-mint)] ${className}`}>
+        <span className="inline-flex w-10 h-10 items-center justify-center rounded-[13px] bg-[var(--color-ink)] text-white mx-auto mb-3">
+          <Icon name="check" size={20} />
+        </span>
+        <p className="text-[var(--color-ink)] font-extrabold">Merci pour votre demande !</p>
         <p className="text-sm text-[var(--color-ink-soft)] mt-1">
           Nous revenons vers vous très rapidement.
         </p>
