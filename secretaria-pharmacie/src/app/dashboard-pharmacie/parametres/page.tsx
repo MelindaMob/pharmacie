@@ -9,7 +9,7 @@ import HorairesExceptionnelsForm from './HorairesExceptionnelsForm'
 import CoordonneesForm from './CoordonneesForm'
 import EquipeForm from '../EquipeForm'
 import TypesRdvForm from '../TypesRdvForm'
-import DelaiAnnulationForm from '../DelaiAnnulationForm'
+import ServicesForm from '../informations/ServicesForm'
 import { compterNonLusPharmacie } from '@/lib/messages/nonLus'
 import { auMoinsUnJourOuvert } from '@/lib/pharmacie/onboarding'
 import Icon, { type IconName } from '@/components/pharma/Icon'
@@ -37,7 +37,7 @@ const SECTIONS: {
   { id: 'except', label: 'Fermetures et horaires exceptionnels', desc: 'Jours fériés, congés', icon: 'calendar', couleur: 'var(--ds-mint)' },
   { id: 'equipe', label: 'Équipe (agendas)', desc: 'Qui reçoit les patients', icon: 'users', couleur: 'var(--ds-coral)' },
   { id: 'types', label: 'Types de rendez-vous', desc: 'Durées, capacité, créneaux, équipe', icon: 'liste', couleur: 'var(--ds-sky)' },
-  { id: 'delai', label: 'Délai d’annulation', desc: 'Annulation en ligne ou par téléphone', icon: 'close', couleur: 'var(--ds-yellow)' },
+  { id: 'services', label: 'Services sans rendez-vous', desc: 'Matériel médical, homéopathie, phyto…', icon: 'box', couleur: 'var(--ds-yellow)' },
   { id: 'infos', label: 'Infos supplémentaires', desc: 'Ce que Léa peut dire aux patients', icon: 'info', couleur: 'var(--ds-mint)', href: '/dashboard-pharmacie/informations' },
   { id: 'aide', label: 'Aide', desc: 'Ce que fait chaque section', icon: 'help', couleur: 'var(--ds-lilac)', href: '/dashboard-pharmacie/aide', gardeSeule: true },
 ]
@@ -54,7 +54,7 @@ export default async function ParametresPharmaciePage({
 
   const { data: pharmacie } = await supabase
     .from('pharmacies')
-    .select('horaires_ouverture, adresse, telephone, delai_annulation_heures, garde_seule')
+    .select('horaires_ouverture, adresse, telephone, garde_seule, services_proposes')
     .eq('id', role.id)
     .single()
 
@@ -246,10 +246,14 @@ export default async function ParametresPharmaciePage({
               equipeParTypeId={equipeParTypeId}
             />
           )}
-          {!gardeSeule && pane === 'delai' && (
-            <DelaiAnnulationForm
+          {!gardeSeule && pane === 'services' && (
+            <ServicesForm
               pharmacieId={role.id}
-              delaiInitial={pharmacie?.delai_annulation_heures ?? 2}
+              servicesInitiaux={
+                Array.isArray(pharmacie?.services_proposes)
+                  ? (pharmacie.services_proposes as string[])
+                  : []
+              }
             />
           )}
         </div>
