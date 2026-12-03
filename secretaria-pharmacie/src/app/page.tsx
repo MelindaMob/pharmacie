@@ -79,14 +79,14 @@ export default function LandingPage() {
             <Logo className="h-12 sm:h-14 w-auto" href={null} priority />
           </div>
           <h1 className="text-[32px] sm:text-[40px] leading-[1.05] mb-4 animate-fade-up">
-            Votre téléphoniste virtuelle, au service de votre pharmacie.
+            Une téléphoniste virtuelle personnalisée, au service de votre pharmacie.
           </h1>
           <p className="text-[var(--color-ink-soft)] text-sm sm:text-base leading-relaxed mb-6 sm:mb-8 animate-fade-up-delay max-w-xl mx-auto">
             Une assistante vocale qui décroche pour votre pharmacie, répond aux patients et vous
             transmet l&apos;essentiel.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-5 sm:mb-6 animate-fade-up-delay text-left min-w-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-8 sm:mb-10 animate-fade-up-delay text-left min-w-0">
             {BLOCS.map((bloc) => (
               <article
                 key={bloc.titre}
@@ -100,10 +100,6 @@ export default function LandingPage() {
               </article>
             ))}
           </div>
-
-          <p className="text-center text-xs sm:text-sm text-[var(--color-ink-soft)] mb-8 sm:mb-10 animate-fade-up-delay">
-            Et en cas d&apos;indisponibilité, mise en relation avec votre groupement.
-          </p>
 
           <div className="max-w-xl mx-auto">
             <DemandePharmacieForm className="animate-fade-up-delay text-left" />

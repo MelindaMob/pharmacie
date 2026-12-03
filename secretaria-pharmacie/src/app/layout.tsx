@@ -17,7 +17,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Secretar.IA Pharmacie — la téléphoniste virtuelle de votre pharmacie",
+  title: "Secretar.IA Pharmacie — une téléphoniste virtuelle personnalisée",
   description:
     "Une assistante vocale qui décroche pour votre pharmacie, répond aux patients et vous transmet l'essentiel.",
 };
