@@ -78,6 +78,11 @@ export default function FichePharmacieAdmin({ pharmacie }: { pharmacie: Pharmaci
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [erreur, setErreur] = useState('')
+  const [loadingReset, setLoadingReset] = useState(false)
+  const [messageReset, setMessageReset] = useState('')
+  const [erreurReset, setErreurReset] = useState('')
+  const [lienReset, setLienReset] = useState('')
+  const [copieOk, setCopieOk] = useState(false)
 
   useEffect(() => {
     setNom(pharmacie.nom)
@@ -135,6 +140,41 @@ export default function FichePharmacieAdmin({ pharmacie }: { pharmacie: Pharmaci
     setMessage('Informations enregistrées')
     setCoords(null)
     router.refresh()
+  }
+
+  const envoyerLienMdp = async () => {
+    setLoadingReset(true)
+    setErreurReset('')
+    setMessageReset('')
+    setLienReset('')
+    setCopieOk(false)
+
+    const res = await fetch('/api/admin/reinitialiser-mdp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pharmacieId: pharmacie.id }),
+    })
+    const data = await res.json()
+    setLoadingReset(false)
+
+    if (!res.ok || data.error) {
+      setErreurReset(typeof data.error === 'string' ? data.error : 'Erreur lors de l’envoi')
+      return
+    }
+
+    const emailEnvoye = typeof data.email === 'string' && data.email ? data.email : pharmacie.email
+    if (emailEnvoye) setMessageReset(`Lien envoyé à ${emailEnvoye}`)
+    if (typeof data.lien === 'string' && data.lien) setLienReset(data.lien)
+  }
+
+  const copierLien = async () => {
+    if (!lienReset) return
+    try {
+      await navigator.clipboard.writeText(lienReset)
+      setCopieOk(true)
+    } catch {
+      setCopieOk(false)
+    }
   }
 
   return (
@@ -294,6 +334,38 @@ export default function FichePharmacieAdmin({ pharmacie }: { pharmacie: Pharmaci
         >
           {loading ? 'Enregistrement...' : 'Enregistrer les modifications'}
         </button>
+
+        <div className="pt-4 border-t border-[var(--color-line)] space-y-3">
+          {pharmacie.email ? (
+            <p className="text-sm text-[var(--color-ink-soft)]">
+              Compte :{' '}
+              <span className="font-medium text-[var(--color-ink)]">{pharmacie.email}</span>
+            </p>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => void envoyerLienMdp()}
+            disabled={loadingReset}
+            className="ui-btn-ghost w-full sm:w-auto"
+          >
+            {loadingReset
+              ? 'Envoi...'
+              : 'Envoyer un lien de réinitialisation du mot de passe'}
+          </button>
+          {erreurReset && <p className="text-red-600 text-sm">{erreurReset}</p>}
+          {messageReset && <p className="text-[var(--color-accent)] text-sm">{messageReset}</p>}
+          {lienReset ? (
+            <div className="space-y-2">
+              <p className="text-sm text-[var(--color-ink-soft)]">
+                L&apos;envoi d&apos;email a échoué, copie ce lien et transmets-le au pharmacien.
+              </p>
+              <input type="text" readOnly value={lienReset} className="ui-input" />
+              <button type="button" onClick={() => void copierLien()} className="ui-btn-ghost">
+                {copieOk ? 'Copié' : 'Copier'}
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="ui-panel p-4 sm:p-6 mb-6">
